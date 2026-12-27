@@ -1,16 +1,17 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:overmaps/helpers/snack_bar.dart';
+import 'package:overmaps/l10n/app_localizations.dart';
 import 'package:overmaps/models/place.dart';
+import 'package:overmaps/models/stacked_maps_model.dart';
 import 'package:overmaps/services/places_service.dart';
 import 'package:overmaps/widgets/bearing_slider.dart';
 import 'package:overmaps/widgets/opacity_slider.dart';
 import 'package:overmaps/widgets/over_map.dart';
-import 'package:overmaps/models/stacked_maps_model.dart';
-import 'package:overmaps/widgets/tilt_slider.dart';
 import 'package:overmaps/widgets/zoom_slider.dart';
 import 'package:provider/provider.dart';
-import 'package:overmaps/l10n/app_localizations.dart';
 
 // ignore: constant_identifier_names
 const MAX_POLYGONS = 10000;
@@ -29,44 +30,83 @@ class _StackedMapsState extends State<StackedMaps> {
       Provider.of<StackedMapsModel>(context, listen: false).opacity;
   late double _zoom =
       Provider.of<StackedMapsModel>(context, listen: false).zoom;
-  late double _tilt =
-      Provider.of<StackedMapsModel>(context, listen: false).tilt;
   late double _bearing =
       Provider.of<StackedMapsModel>(context, listen: false).bearing;
 
-  GoogleMapController? _frontController;
-  GoogleMapController? _backController;
+  MapController? _frontController;
+  MapController? _backController;
 
-  Set<Polyline> _frontPlacePolyline = {};
-  Set<Polyline> _backPlacePolyline = {};
+  vt.Style? _vectorStyle;
+  String? _styleError;
 
-  Set<Marker> _frontPlaceMarker = {};
-  Set<Marker> _backPlaceMarker = {};
+  List<Polyline> _frontPlacePolyline = [];
+  List<Polyline> _backPlacePolyline = [];
+  bool _frontBoundaryRequested = false;
+  bool _backBoundaryRequested = false;
 
-  late CameraPosition _frontCameraPosition = CameraPosition(
-    target: StackedMapsModel.barcelonaLocation,
+  List<Marker> _frontPlaceMarker = [];
+  List<Marker> _backPlaceMarker = [];
+
+  late OverMapCameraPosition _frontCameraPosition = OverMapCameraPosition(
+    target: LatLng(
+      Provider.of<StackedMapsModel>(context, listen: false).frontPlace.lat,
+      Provider.of<StackedMapsModel>(context, listen: false).frontPlace.lon,
+    ),
+    zoom: _zoom,
+    bearing: _bearing,
   );
-  late CameraPosition _backCameraPosition = CameraPosition(
-    target: StackedMapsModel.sydneyLocation,
+  late OverMapCameraPosition _backCameraPosition = OverMapCameraPosition(
+    target: LatLng(
+      Provider.of<StackedMapsModel>(context, listen: false).backPlace.lat,
+      Provider.of<StackedMapsModel>(context, listen: false).backPlace.lon,
+    ),
+    zoom: _zoom,
+    bearing: _bearing,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVectorStyle();
+  }
+
+  Future<void> _loadVectorStyle() async {
+    try {
+      final style = await const vt.StyleReader(
+        uri: OverMap.defaultStyleUrl,
+      ).read();
+      if (!mounted) {
+        style.dispose();
+        return;
+      }
+      setState(() {
+        _vectorStyle = style;
+        _styleError = null;
+      });
+    } catch (e) {
+      debugPrint('Failed to load vector map style: $e');
+      if (!mounted) return;
+      setState(() {
+        _styleError = e.toString();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    final style = _vectorStyle;
+    _vectorStyle = null;
+    super.dispose();
+    // Dispose after child VectorTileLayer widgets finish unmounting.
+    if (style != null) {
+      Future.microtask(style.dispose);
+    }
+  }
 
   Opacity get tools => Opacity(
       opacity: 1.0,
       child: Row(
         children: [
-          TiltSlider(
-            Provider.of<StackedMapsModel>(context, listen: false),
-            context,
-            (double tilt) {
-              setState(() {
-                Provider.of<StackedMapsModel>(context, listen: false).tilt =
-                    tilt;
-                _tilt = tilt;
-              });
-              OverMap.tilt(_frontController, _frontCameraPosition, _tilt);
-              OverMap.tilt(_backController, _backCameraPosition, _tilt);
-            },
-          ),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -78,6 +118,16 @@ class _StackedMapsState extends State<StackedMaps> {
                     Provider.of<StackedMapsModel>(context, listen: false)
                         .bearing = bearing;
                     _bearing = bearing;
+                    _frontCameraPosition = OverMapCameraPosition(
+                      target: _frontCameraPosition.target,
+                      zoom: _frontCameraPosition.zoom,
+                      bearing: _bearing,
+                    );
+                    _backCameraPosition = OverMapCameraPosition(
+                      target: _backCameraPosition.target,
+                      zoom: _backCameraPosition.zoom,
+                      bearing: _bearing,
+                    );
                   });
                   OverMap.bearing(
                       _frontController, _frontCameraPosition, _bearing);
@@ -103,9 +153,19 @@ class _StackedMapsState extends State<StackedMaps> {
                 Provider.of<StackedMapsModel>(context, listen: false).zoom =
                     zoom;
                 _zoom = zoom;
+                _frontCameraPosition = OverMapCameraPosition(
+                  target: _frontCameraPosition.target,
+                  zoom: _zoom,
+                  bearing: _frontCameraPosition.bearing,
+                );
+                _backCameraPosition = OverMapCameraPosition(
+                  target: _backCameraPosition.target,
+                  zoom: _zoom,
+                  bearing: _backCameraPosition.bearing,
+                );
               });
-              OverMap.zoom(_frontController, _zoom);
-              OverMap.zoom(_backController, _zoom);
+              OverMap.zoom(_frontController, _frontCameraPosition, _zoom);
+              OverMap.zoom(_backController, _backCameraPosition, _zoom);
             },
           ),
         ],
@@ -117,8 +177,10 @@ class _StackedMapsState extends State<StackedMaps> {
         boundaries: _frontPlacePolyline,
         markers: _frontPlaceMarker,
         mapZoom: _zoom,
-        mapTilt: _tilt,
         mapBearing: _bearing,
+        minZoom: StackedMapsModel.minZoom,
+        maxZoom: StackedMapsModel.maxZoom,
+        vectorStyle: _vectorStyle,
         onMapCreated: frontMapCreated,
         onCameraMove: frontCameraMove,
       );
@@ -129,8 +191,10 @@ class _StackedMapsState extends State<StackedMaps> {
         boundaries: _backPlacePolyline,
         markers: _backPlaceMarker,
         mapZoom: _zoom,
-        mapTilt: _tilt,
         mapBearing: _bearing,
+        minZoom: StackedMapsModel.minZoom,
+        maxZoom: StackedMapsModel.maxZoom,
+        vectorStyle: _vectorStyle,
         onMapCreated: backMapCreated,
         onCameraMove: backCameraMove,
       );
@@ -151,61 +215,60 @@ class _StackedMapsState extends State<StackedMaps> {
             map.opacity > StackedMapsModel.halfOpacity);
   }
 
-  Function get backMapCreated {
-    return (GoogleMapController controller) {
-      setState(() {
-        _backController = controller;
-      });
-    };
+  void backMapCreated(MapController controller) {
+    setState(() {
+      _backController = controller;
+    });
   }
 
-  Function get backCameraMove {
-    return (CameraPosition position) {
-      setState(() {
-        _backCameraPosition = position;
-      });
-    };
+  void backCameraMove(OverMapCameraPosition position, bool hasGesture) {
+    _backCameraPosition = position;
   }
 
-  Function get frontMapCreated {
-    return (GoogleMapController controller) {
-      setState(() {
-        _frontController = controller;
-      });
-    };
+  void frontMapCreated(MapController controller) {
+    setState(() {
+      _frontController = controller;
+    });
   }
 
-  Function get frontCameraMove {
-    return (CameraPosition position) {
+  void frontCameraMove(OverMapCameraPosition position, bool hasGesture) {
+    _frontCameraPosition = position;
+    if (!hasGesture) return;
+
+    final clampedZoom =
+        position.zoom.clamp(StackedMapsModel.minZoom, StackedMapsModel.maxZoom);
+    if ((clampedZoom - _zoom).abs() > 1e-4) {
       setState(() {
+        _zoom = clampedZoom;
         Provider.of<StackedMapsModel>(context, listen: false).zoom =
-            position.zoom;
-        _frontCameraPosition = position;
+            clampedZoom;
       });
-      OverMap.zoomByCameraPosition(_backController, position);
-    };
+      OverMap.zoomByCameraPosition(
+        _backController,
+        OverMapCameraPosition(
+          target: position.target,
+          zoom: clampedZoom,
+          bearing: position.bearing,
+        ),
+      );
+    }
   }
 
-  Future<Set<Polyline>> getMapBoundary(
+  Future<List<Polyline>> getMapBoundary(
     Place place,
-    PolylineId polylineId,
     Color boundaryColor,
   ) async {
     PlacesService placesService = PlacesService();
 
     List<String> polygons = await placesService.getPlaceBoundaryPolygons(place);
-    Set<Polyline> boundaries = {};
+    List<Polyline> boundaries = [];
 
     for (int n = 0; n < polygons.length; n++) {
       List<LatLng> polylinePoints = List.empty(growable: true);
       List<String> coordinates = polygons[n].split(' ');
 
-      // Problem: When the map boundary has lot of polygons an out of memory crash occurs.
-      // Solution: Omit small polygons when the map boundary has too many polygons.
-      //
-      // Note: Open Street Map Lookup API call has a 'polygon_threshold' parameter to simplify 
-      // the returned polygons but this is not enough when the location has too many polygons.
-      if (polygons.length > MAX_POLYGONS && coordinates.length < MIN_COORDINATES) {
+      if (polygons.length > MAX_POLYGONS &&
+          coordinates.length < MIN_COORDINATES) {
         continue;
       }
 
@@ -219,73 +282,70 @@ class _StackedMapsState extends State<StackedMaps> {
 
       if (polylinePoints.isNotEmpty) {
         boundaries.add(Polyline(
-            polylineId: PolylineId('${polylineId.value}-$n'),
-            points: polylinePoints,
-            width: 2,
-            color: boundaryColor));
+          points: polylinePoints,
+          strokeWidth: 2,
+          color: boundaryColor,
+        ));
       }
     }
 
     return boundaries;
   }
 
-  CameraPosition updateCameraLocation(
-    CameraPosition cameraPosition,
+  OverMapCameraPosition updateCameraLocation(
+    OverMapCameraPosition cameraPosition,
     LatLng location,
   ) {
-    return CameraPosition(
-        target: location,
-        bearing: cameraPosition.bearing,
-        tilt: cameraPosition.tilt,
-        zoom: cameraPosition.zoom);
+    return OverMapCameraPosition(
+      target: location,
+      bearing: cameraPosition.bearing,
+      zoom: cameraPosition.zoom,
+    );
   }
 
   void setCameraPosition(
-      GoogleMapController? controller, CameraPosition position) {
+    MapController? controller,
+    OverMapCameraPosition position,
+  ) {
     OverMap.setCameraPosition(controller, position);
   }
 
   void switchMaps() {
-    CameraPosition copyCameraPosition = _frontCameraPosition;
+    OverMapCameraPosition copyCameraPosition = _frontCameraPosition;
     _frontCameraPosition = _backCameraPosition;
     _backCameraPosition = copyCameraPosition;
 
     OverMap.setCameraPosition(_frontController, _frontCameraPosition);
     OverMap.setCameraPosition(_backController, _backCameraPosition);
 
-    if (_backPlacePolyline.isNotEmpty) {
-      Set<Polyline>? copyPlacePolyline = _backPlacePolyline;
-      _backPlacePolyline = _frontPlacePolyline;
-      _frontPlacePolyline = copyPlacePolyline;
-    }
+    final copyPlacePolyline = _backPlacePolyline;
+    _backPlacePolyline = _frontPlacePolyline;
+    _frontPlacePolyline = copyPlacePolyline;
 
-    if (_backPlaceMarker.isNotEmpty) {
-      Set<Marker>? copyPlaceMarker = _backPlaceMarker;
-      _backPlaceMarker = _frontPlaceMarker;
-      _frontPlaceMarker = copyPlaceMarker;
-    }
+    final copyBoundaryRequested = _backBoundaryRequested;
+    _backBoundaryRequested = _frontBoundaryRequested;
+    _frontBoundaryRequested = copyBoundaryRequested;
+
+    final copyPlaceMarker = _backPlaceMarker;
+    _backPlaceMarker = _frontPlaceMarker;
+    _frontPlaceMarker = copyPlaceMarker;
 
     Provider.of<StackedMapsModel>(context, listen: false).switchMaps();
   }
 
   void setFrontMapBoundary(StackedMapsModel map) async {
     final errorMessage = AppLocalizations.of(context)!.errorRetrieveBoundaries;
-    _frontPlacePolyline = <Polyline>{
-      Polyline(
-        polylineId: StackedMapsModel.frontPlacePolylineId,
-        points: const <LatLng>[],
-      ),
-    };
+    _frontBoundaryRequested = true;
+    _frontPlacePolyline = [];
 
-    Set<Polyline> boundary = await getMapBoundary(
+    List<Polyline> boundary = await getMapBoundary(
       map.frontPlace,
-      StackedMapsModel.frontPlacePolylineId,
       map.frontPlaceBoundaryColor,
     ).catchError((error) {
       if (mounted) {
         SnackMessage.autoHideSnackBar(context, errorMessage);
       }
-      return Future(() => _frontPlacePolyline);
+      return <Polyline>[];
     });
     if (!mounted) return;
     setState(() {
@@ -295,22 +355,17 @@ class _StackedMapsState extends State<StackedMaps> {
 
   void setBackMapBoundary(StackedMapsModel map) async {
     final errorMessage = AppLocalizations.of(context)!.errorRetrieveBoundaries;
-    _backPlacePolyline = <Polyline>{
-      Polyline(
-        polylineId: StackedMapsModel.backPlacePolylineId,
-        points: const <LatLng>[],
-      ),
-    };
+    _backBoundaryRequested = true;
+    _backPlacePolyline = [];
 
-    Set<Polyline> boundary = await getMapBoundary(
+    List<Polyline> boundary = await getMapBoundary(
       map.backPlace,
-      StackedMapsModel.backPlacePolylineId,
       map.backPlaceBoundaryColor,
     ).catchError((error) {
       if (mounted) {
         SnackMessage.autoHideSnackBar(context, errorMessage);
       }
-      return Future(() => _backPlacePolyline);
+      return <Polyline>[];
     });
     if (!mounted) return;
     setState(() {
@@ -318,29 +373,45 @@ class _StackedMapsState extends State<StackedMaps> {
     });
   }
 
-  void setFrontMapMarker(StackedMapsModel map) async {
+  void setFrontMapMarker(StackedMapsModel map) {
     Future(
-      () => setState(() {
-        _frontPlaceMarker = {
-          Marker(
-            markerId: StackedMapsModel.frontPlaceMarkerId,
-            position: LatLng(map.frontPlace.lat, map.frontPlace.lon),
-          )
-        };
-      }),
+      () {
+        if (!mounted) return;
+        setState(() {
+          _frontPlaceMarker = [
+            Marker(
+              point: LatLng(map.frontPlace.lat, map.frontPlace.lon),
+              width: 32,
+              height: 32,
+              child: Icon(
+                Icons.location_on,
+                color: map.frontPlaceBoundaryColor,
+              ),
+            )
+          ];
+        });
+      },
     );
   }
 
   void setBackMapMarker(StackedMapsModel map) {
     Future(
-      () => setState(() {
-        _backPlaceMarker = {
-          Marker(
-            markerId: StackedMapsModel.backPlaceMarkerId,
-            position: LatLng(map.backPlace.lat, map.backPlace.lon),
-          )
-        };
-      }),
+      () {
+        if (!mounted) return;
+        setState(() {
+          _backPlaceMarker = [
+            Marker(
+              point: LatLng(map.backPlace.lat, map.backPlace.lon),
+              width: 32,
+              height: 32,
+              child: Icon(
+                Icons.location_on,
+                color: map.backPlaceBoundaryColor,
+              ),
+            )
+          ];
+        });
+      },
     );
   }
 
@@ -371,11 +442,11 @@ class _StackedMapsState extends State<StackedMaps> {
   }
 
   void update(StackedMapsModel map) {
-    if (_frontPlacePolyline.isEmpty) {
+    if (!_frontBoundaryRequested) {
       setFrontMapBoundary(map);
     }
 
-    if (_backPlacePolyline.isEmpty) {
+    if (!_backBoundaryRequested) {
       setBackMapBoundary(map);
     }
 
@@ -411,6 +482,31 @@ class _StackedMapsState extends State<StackedMaps> {
         frontMap(stackedMap),
         backMap(stackedMap),
       );
+
+      if (_styleError != null) {
+        children.add(
+          Positioned(
+            top: 8,
+            left: 8,
+            right: 8,
+            child: IgnorePointer(
+              child: Material(
+                color: const Color(0xCC1E1E1E),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    'Map style error: $_styleError',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
 
       if (stackedMap.showTools == true) {
         children.add(tools);

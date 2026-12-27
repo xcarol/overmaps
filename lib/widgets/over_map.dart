@@ -1,17 +1,36 @@
-import 'dart:io' show Platform;
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+
+class OverMapCameraPosition {
+  final LatLng target;
+  final double zoom;
+  final double bearing;
+
+  const OverMapCameraPosition({
+    required this.target,
+    required this.zoom,
+    required this.bearing,
+  });
+}
 
 class OverMap extends StatefulWidget {
+  static const String defaultStyleUrl =
+      'https://tiles.openfreemap.org/styles/fiord';
+
   final String place;
   final LatLng coordinates;
-  final Set<Polyline> boundaries;
-  final Set<Marker> markers;
+  final List<Polyline> boundaries;
+  final List<Marker> markers;
   final double mapZoom;
-  final double mapTilt;
   final double mapBearing;
-  final Function onCameraMove, onMapCreated;
+  final double minZoom;
+  final double maxZoom;
+  final vt.Style? vectorStyle;
+  final void Function(MapController controller) onMapCreated;
+  final void Function(OverMapCameraPosition position, bool hasGesture)
+      onCameraMove;
 
   const OverMap({
     super.key,
@@ -20,104 +39,116 @@ class OverMap extends StatefulWidget {
     required this.boundaries,
     required this.markers,
     required this.mapZoom,
-    required this.mapTilt,
     required this.mapBearing,
+    this.minZoom = 2.0,
+    this.maxZoom = 21.0,
+    this.vectorStyle,
     required this.onMapCreated,
     required this.onCameraMove,
   });
 
   @override
-  State createState() => _OverMapState();
+  State<OverMap> createState() => _OverMapState();
 
-  static void bearing(GoogleMapController? controller, CameraPosition cameraPosition,
-      double newBearing) {
-    controller?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(
-      target: cameraPosition.target,
-      tilt: cameraPosition.tilt,
-      zoom: cameraPosition.zoom,
-      bearing: newBearing,
-    )));
+  static void _runIfReady(
+    MapController? controller,
+    void Function(MapController controller) action,
+  ) {
+    if (controller == null) return;
+    try {
+      action(controller);
+    } on StateError {
+      // Ignore camera commands issued before FlutterMap attaches the controller.
+    }
   }
 
-  static void tilt(GoogleMapController? controller, CameraPosition cameraPosition,
-      double newTilt) {
-    controller?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(
-      target: cameraPosition.target,
-      tilt: newTilt,
-      zoom: cameraPosition.zoom,
-      bearing: cameraPosition.bearing,
-    )));
+  static void bearing(
+    MapController? controller,
+    OverMapCameraPosition cameraPosition,
+    double newBearing,
+  ) {
+    _runIfReady(controller, (c) => c.rotate(newBearing));
   }
 
-  static void zoom(GoogleMapController? controller, double newZoom) {
-    controller?.getZoomLevel().then((zoom) => {
-          if (zoom != newZoom)
-            {controller.moveCamera(CameraUpdate.zoomTo(newZoom))}
-        });
+  static void zoom(
+    MapController? controller,
+    OverMapCameraPosition cameraPosition,
+    double newZoom,
+  ) {
+    _runIfReady(controller, (c) {
+      if ((c.camera.zoom - newZoom).abs() > 1e-4) {
+        c.move(c.camera.center, newZoom);
+      }
+    });
   }
 
   static void zoomByCameraPosition(
-      GoogleMapController? controller, CameraPosition position) {
-    controller?.getZoomLevel().then((zoom) => {
-          if (zoom != position.zoom)
-            {controller.moveCamera(CameraUpdate.zoomTo(position.zoom))}
-        });
+    MapController? controller,
+    OverMapCameraPosition position,
+  ) {
+    _runIfReady(controller, (c) {
+      if ((c.camera.zoom - position.zoom).abs() > 1e-4) {
+        c.move(c.camera.center, position.zoom);
+      }
+    });
   }
 
   static void setCameraPosition(
-      GoogleMapController? controller, CameraPosition position) {
-    controller?.moveCamera(CameraUpdate.newCameraPosition(position));
+    MapController? controller,
+    OverMapCameraPosition position,
+  ) {
+    _runIfReady(
+      controller,
+      (c) => c.moveAndRotate(position.target, position.zoom, position.bearing),
+    );
   }
 }
 
 class _OverMapState extends State<OverMap> {
-  Widget get unsupportedPlatformWidget => Center(
-        child: Column(
-          children: [
-            const Text(
-                'Android & Web are the only platform currently supported.\n'),
-            const Text('Coordinates\n'),
-            Text('Latitude: ${widget.coordinates.latitude}'),
-            Text('Longitude: ${widget.coordinates.longitude}'),
-          ],
-        ),
-      );
+  final MapController _mapController = MapController();
 
-  Widget get mapWidget => GoogleMap(
-        onMapCreated: onMapCreated,
-        onCameraMove: onCameraMove,
-        zoomControlsEnabled: false,
-        polylines: widget.boundaries,
-        markers: widget.markers,
-        style: '['
-            '  {"featureType": "poi","stylers": [{"visibility": "off"}]},'
-            '  {"featureType": "road","elementType": "labels.icon","stylers": [{"visibility": "off"}]},'
-            '  {"featureType": "transit","stylers": [{"visibility": "off"}]}'
-            ']',
-        initialCameraPosition: CameraPosition(
-          target: widget.coordinates,
-          zoom: widget.mapZoom,
-          tilt: widget.mapTilt,
-          bearing: widget.mapBearing,
-        ),
-      );
-
-  void onMapCreated(GoogleMapController controller) async {
-    widget.onMapCreated(controller);
-  }
-
-  void onCameraMove(CameraPosition position) {
-    widget.onCameraMove(position);
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Check first if it's running on a Web Browser
-    // because dart:io Platform class is not implemented in this case.
-    if (kIsWeb || Platform.isAndroid) {
-      return mapWidget;
-    }
-
-    return unsupportedPlatformWidget;
+    final style = widget.vectorStyle;
+    return FlutterMap(
+      mapController: _mapController,
+      options: MapOptions(
+        initialCenter: widget.coordinates,
+        initialZoom: widget.mapZoom,
+        initialRotation: widget.mapBearing,
+        minZoom: widget.minZoom,
+        maxZoom: widget.maxZoom,
+        backgroundColor: const Color(0xFF1E1E1E),
+        onMapReady: () => widget.onMapCreated(_mapController),
+        onPositionChanged: (MapCamera camera, bool hasGesture) {
+          widget.onCameraMove(
+            OverMapCameraPosition(
+              target: camera.center,
+              zoom: camera.zoom,
+              bearing: camera.rotation,
+            ),
+            hasGesture,
+          );
+        },
+      ),
+      children: [
+        if (style != null)
+          vt.VectorTileLayer(
+            theme: style.theme,
+            tileProviders: style.providers,
+            rasterSources: style.rasterSources,
+            sprites: style.sprites,
+            glyphs: style.glyphs,
+          ),
+        PolylineLayer(polylines: widget.boundaries),
+        MarkerLayer(markers: widget.markers),
+      ],
+    );
   }
 }

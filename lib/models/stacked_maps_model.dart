@@ -1,12 +1,11 @@
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const literals = (
   showTools: 'showTools',
   zoom: 'zoom',
-  tilt: 'tilt',
   bearing: 'bearing',
   opacity: 'opacity',
   frontPlace: 'frontPlace',
@@ -30,28 +29,11 @@ class StackedMapsModel extends ChangeNotifier {
   static Color colorRed = Colors.red;
   static double defaultZoom = 11.0;
   static double defaultBearing = 0.0;
-  static double defaultTilt = 0.0;
   static double halfOpacity = 0.5;
   static double initialOpacity = 0.3;
   static double opaque = 1.0;
   static double minZoom = 2.0;
   static double maxZoom = 21.0;
-  static double minTilt = 0.0;
-  static double maxTilt = 65.0;
-
-  static PolylineId frontPlacePolylineId = const PolylineId(
-    'frontPlacePolylineId',
-  );
-  static PolylineId backPlacePolylineId = const PolylineId(
-    'backPlacePolylineId',
-  );
-
-  static MarkerId frontPlaceMarkerId = const MarkerId(
-    'frontPlaceMarkerId',
-  );
-  static MarkerId backPlaceMarkerId = const MarkerId(
-    'backPlaceMarkerId',
-  );
 
   final Place _barcelonaPlace = Place.osm(<String, dynamic>{
     'name': barcelonaName,
@@ -81,9 +63,6 @@ class StackedMapsModel extends ChangeNotifier {
     if (_preferences.getDouble(literals.zoom) == null) {
       zoom = defaultZoom;
     }
-    if (_preferences.getDouble(literals.tilt) == null) {
-      tilt = defaultTilt;
-    }
     if (_preferences.getDouble(literals.bearing) == null) {
       bearing = defaultBearing;
     }
@@ -107,8 +86,6 @@ class StackedMapsModel extends ChangeNotifier {
   bool get showTools => _preferences.getBool(literals.showTools) as bool;
 
   double get zoom => _preferences.getDouble(literals.zoom) as double;
-
-  double get tilt => _preferences.getDouble(literals.tilt) as double;
 
   double get bearing => _preferences.getDouble(literals.bearing) as double;
 
@@ -147,12 +124,6 @@ class StackedMapsModel extends ChangeNotifier {
 
   set bearing(double value) {
     _preferences.setDouble(literals.bearing, value).then((bool value) {
-      notifyListeners();
-    });
-  }
-
-  set tilt(double value) {
-    _preferences.setDouble(literals.tilt, value).then((bool value) {
       notifyListeners();
     });
   }

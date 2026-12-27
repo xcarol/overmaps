@@ -1,27 +1,37 @@
 import 'dart:convert';
-import 'package:overmaps/l10n/app_localizations.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:overmaps/l10n/app_localizations.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:xml/xml.dart';
-import 'package:http/http.dart' as http;
-
-const String _osmSearchPlace =
-    'https://nominatim.openstreetmap.org/search?format=json&accept-language={LANG}&q={SEARCH}&limit=10';
-
-const String _osmSearchDetails =
-    'https://nominatim.openstreetmap.org/lookup?format=json&osm_ids={OSM_ID}&polygon_kml=1';
 
 class PlacesService {
-  String acceptedLanguages(String currentLocale) {
-    String languages = '$currentLocale,';
-    List<Locale> locales = AppLocalizations.supportedLocales;
+  Map<String, String> get _headers => kIsWeb
+      ? const <String, String>{}
+      : const <String, String>{
+          'User-Agent': 'Overmaps/1.0 (https://github.com/xcarol/overmaps)',
+        };
 
-    for (Locale locale in locales) {
-      languages += '${locale.languageCode};q=0.5,';
+  void _recordCrashlyticsError(Exception exception) {
+    final bool supportsCrashlytics = !kIsWeb &&
+        Firebase.apps.isNotEmpty &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+    if (supportsCrashlytics) {
+      FirebaseCrashlytics.instance
+          .recordFlutterError(FlutterErrorDetails(exception: exception));
     }
+  }
 
-    return languages;
+  String acceptedLanguages(String currentLocale) {
+    final languages = <String>[
+      currentLocale,
+      for (final locale in AppLocalizations.supportedLocales)
+        '${locale.languageCode};q=0.5',
+    ];
+    return languages.join(',');
   }
 
   Future<dynamic> searchPlaces(
@@ -32,12 +42,17 @@ class PlacesService {
       return [];
     }
 
-    Uri searchPlaceUri = Uri.parse(
-      _osmSearchPlace
-          .replaceFirst('{LANG}', acceptedLanguages(currentLocale))
-          .replaceFirst('{SEARCH}', search),
+    final searchPlaceUri = Uri.https(
+      'nominatim.openstreetmap.org',
+      '/search',
+      {
+        'format': 'json',
+        'accept-language': acceptedLanguages(currentLocale),
+        'q': search,
+        'limit': '10',
+      },
     );
-    final response = await http.get(searchPlaceUri);
+    final response = await http.get(searchPlaceUri, headers: _headers);
 
     if (response.statusCode == 200) {
       return json.decode(response.body);
@@ -48,8 +63,7 @@ class PlacesService {
           'Error: ${response.statusCode} for the request of a place search :[${searchPlaceUri.toString()}]',
         ],
       );
-      FirebaseCrashlytics.instance
-          .recordFlutterError(FlutterErrorDetails(exception: exception));
+      _recordCrashlyticsError(exception);
       throw exception;
     }
   }
@@ -57,10 +71,16 @@ class PlacesService {
   Future<Map<String, dynamic>> getPlaceDetails(
     String osmId,
   ) async {
-    Uri placeDetailsUri = Uri.parse(
-      _osmSearchDetails.replaceFirst('{OSM_ID}', osmId),
+    final placeDetailsUri = Uri.https(
+      'nominatim.openstreetmap.org',
+      '/lookup',
+      {
+        'format': 'json',
+        'osm_ids': osmId,
+        'polygon_kml': '1',
+      },
     );
-    final response = await http.get(placeDetailsUri);
+    final response = await http.get(placeDetailsUri, headers: _headers);
 
     if (response.statusCode == 200) {
       List places = json.decode(response.body);
@@ -76,8 +96,7 @@ class PlacesService {
           'Error: ${response.statusCode} for the request of a place details: [${placeDetailsUri.toString()}]',
         ],
       );
-      FirebaseCrashlytics.instance
-          .recordFlutterError(FlutterErrorDetails(exception: exception));
+      _recordCrashlyticsError(exception);
       throw exception;
     }
   }
