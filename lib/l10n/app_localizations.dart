@@ -109,14 +109,80 @@ abstract class AppLocalizations {
   /// No description provided for @errorSearchPlaces.
   ///
   /// In en, this message translates to:
-  /// **'\'Error retrieving places!\''**
+  /// **'Error retrieving places'**
   String get errorSearchPlaces;
 
   /// No description provided for @errorRetrieveBoundaries.
   ///
   /// In en, this message translates to:
-  /// **'\'Error retrieving boundaries!\''**
+  /// **'Error retrieving boundaries'**
   String get errorRetrieveBoundaries;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @errorMessageGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred. Please try again later.'**
+  String get errorMessageGeneric;
+
+  /// No description provided for @networkErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect to the server. Please check your internet connection.'**
+  String get networkErrorMessage;
+
+  /// No description provided for @emptySearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get emptySearchTitle;
+
+  /// No description provided for @emptySearchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different city, region, or country name.'**
+  String get emptySearchMessage;
+
+  /// No description provided for @searchMinCharsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 3 characters to search for a place.'**
+  String get searchMinCharsHint;
+
+  /// No description provided for @resetBearingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset orientation to north'**
+  String get resetBearingTooltip;
+
+  /// No description provided for @coupledRotationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupled rotation of both maps'**
+  String get coupledRotationTooltip;
+
+  /// No description provided for @individualRotationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual rotation of active map'**
+  String get individualRotationTooltip;
+
+  /// No description provided for @switchActiveMapTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch active map'**
+  String get switchActiveMapTooltip;
+
+  /// No description provided for @osmAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap · OpenFreeMap'**
+  String get osmAttribution;
 }
 
 class _AppLocalizationsDelegate

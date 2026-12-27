@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/helpers/place_attributes.dart';
-import 'package:overmaps/helpers/snack_bar.dart';
+import 'package:overmaps/core/utils/snack_bar.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:overmaps/services/places_service.dart';
 import 'package:overmaps/l10n/app_localizations.dart';
@@ -68,7 +68,7 @@ class _SearchPlaceState extends State<SearchPlace> {
     )
         .catchError((error) {
       if (mounted) {
-        SnackMessage.autoHideSnackBar(context, errorMessage);
+        SnackMessage.showSnackBar(errorMessage, context: context);
       }
       return Future(() => []);
     });

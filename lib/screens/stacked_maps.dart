@@ -2,7 +2,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:overmaps/helpers/snack_bar.dart';
+import 'package:overmaps/core/utils/snack_bar.dart';
 import 'package:overmaps/l10n/app_localizations.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:overmaps/models/stacked_maps_model.dart';
@@ -343,7 +343,7 @@ class _StackedMapsState extends State<StackedMaps> {
       map.frontPlaceBoundaryColor,
     ).catchError((error) {
       if (mounted) {
-        SnackMessage.autoHideSnackBar(context, errorMessage);
+        SnackMessage.showSnackBar(errorMessage, context: context);
       }
       return <Polyline>[];
     });
@@ -363,7 +363,7 @@ class _StackedMapsState extends State<StackedMaps> {
       map.backPlaceBoundaryColor,
     ).catchError((error) {
       if (mounted) {
-        SnackMessage.autoHideSnackBar(context, errorMessage);
+        SnackMessage.showSnackBar(errorMessage, context: context);
       }
       return <Polyline>[];
     });

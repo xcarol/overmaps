@@ -1,5 +1,16 @@
 {
   "findPlace": "Cerca un lloc...",
-  "errorSearchPlaces": "'Error obtenint els llocs!'",
-  "errorRetrieveBoundaries": "'Error obtenint el contorn!'"
+  "errorSearchPlaces": "Error obtenint els llocs",
+  "errorRetrieveBoundaries": "Error obtenint el contorn",
+  "retry": "Torna-ho a provar",
+  "errorMessageGeneric": "S'ha produït un error. Torna-ho a provar més tard.",
+  "networkErrorMessage": "No s'ha pogut connectar amb el servidor. Comprova la connexió a internet.",
+  "emptySearchTitle": "No s'han trobat resultats",
+  "emptySearchMessage": "Prova amb un altre nom de ciutat, regió o país.",
+  "searchMinCharsHint": "Escriu almenys 3 caràcters per cercar un lloc.",
+  "resetBearingTooltip": "Restablir orientació al nord",
+  "coupledRotationTooltip": "Rotació conjunta dels dos mapes",
+  "individualRotationTooltip": "Rotació individual del mapa actiu",
+  "switchActiveMapTooltip": "Intercanviar mapa actiu",
+  "osmAttribution": "© OpenStreetMap · OpenFreeMap"
 }

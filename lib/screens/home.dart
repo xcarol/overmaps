@@ -105,7 +105,8 @@ class _HomeState extends State<Home> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => SearchPlace(currentPlace: currentPlace, selectedPlace: selectedPlace)),
+          builder: (context) => SearchPlace(
+              currentPlace: currentPlace, selectedPlace: selectedPlace)),
     );
   }
 

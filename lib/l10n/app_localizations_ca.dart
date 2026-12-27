@@ -12,8 +12,45 @@ class AppLocalizationsCa extends AppLocalizations {
   String get findPlace => 'Cerca un lloc...';
 
   @override
-  String get errorSearchPlaces => '\'Error obtenint els llocs!\'';
+  String get errorSearchPlaces => 'Error obtenint els llocs';
 
   @override
-  String get errorRetrieveBoundaries => '\'Error obtenint el contorn!\'';
+  String get errorRetrieveBoundaries => 'Error obtenint el contorn';
+
+  @override
+  String get retry => 'Torna-ho a provar';
+
+  @override
+  String get errorMessageGeneric =>
+      'S\'ha produït un error. Torna-ho a provar més tard.';
+
+  @override
+  String get networkErrorMessage =>
+      'No s\'ha pogut connectar amb el servidor. Comprova la connexió a internet.';
+
+  @override
+  String get emptySearchTitle => 'No s\'han trobat resultats';
+
+  @override
+  String get emptySearchMessage =>
+      'Prova amb un altre nom de ciutat, regió o país.';
+
+  @override
+  String get searchMinCharsHint =>
+      'Escriu almenys 3 caràcters per cercar un lloc.';
+
+  @override
+  String get resetBearingTooltip => 'Restablir orientació al nord';
+
+  @override
+  String get coupledRotationTooltip => 'Rotació conjunta dels dos mapes';
+
+  @override
+  String get individualRotationTooltip => 'Rotació individual del mapa actiu';
+
+  @override
+  String get switchActiveMapTooltip => 'Intercanviar mapa actiu';
+
+  @override
+  String get osmAttribution => '© OpenStreetMap · OpenFreeMap';
 }
