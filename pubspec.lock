@@ -533,14 +533,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.1"
-  petitparser:
-    dependency: transitive
-    description:
-      name: petitparser
-      sha256: c57b021ad4ce3cb6a3bb9b8d7dbd204b4d4326456c06557255dc11d454ed2db5
-      url: "https://pub.dev"
-    source: hosted
-    version: "7.4.0"
   platform:
     dependency: transitive
     description:
@@ -786,14 +778,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
-  xml:
-    dependency: "direct main"
-    description:
-      name: xml
-      sha256: cf6694fa75b6b9c360a29240471fd6395ce4516fec8fc9666fed7ab9918ee32b
-      url: "https://pub.dev"
-    source: hosted
-    version: "7.4.0"
   yaml:
     dependency: transitive
     description:
@@ -803,5 +787,5 @@ packages:
     source: hosted
     version: "3.1.4"
 sdks:
-  dart: ">=3.14.0 <4.0.0"
+  dart: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"

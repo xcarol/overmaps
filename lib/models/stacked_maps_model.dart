@@ -1,6 +1,6 @@
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:overmaps/models/place.dart';
+import 'package:overmaps/features/places/models/place.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const literals = (
@@ -35,7 +35,7 @@ class StackedMapsModel extends ChangeNotifier {
   static double minZoom = 2.0;
   static double maxZoom = 21.0;
 
-  final Place _barcelonaPlace = Place.osm(<String, dynamic>{
+  final Place _barcelonaPlace = Place.fromNominatimJson(<String, dynamic>{
     'name': barcelonaName,
     'lat': barcelonaLocation.latitude.toString(),
     'lon': barcelonaLocation.longitude.toString(),
@@ -43,7 +43,7 @@ class StackedMapsModel extends ChangeNotifier {
     'osm_type': barcelonaOsmType,
   });
 
-  final Place _sydneyPlace = Place.osm(<String, dynamic>{
+  final Place _sydneyPlace = Place.fromNominatimJson(<String, dynamic>{
     'name': sydneyName,
     'lat': sydneyLocation.latitude.toString(),
     'lon': sydneyLocation.longitude.toString(),

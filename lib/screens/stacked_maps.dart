@@ -3,20 +3,15 @@ import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/core/utils/snack_bar.dart';
+import 'package:overmaps/features/places/models/place.dart';
+import 'package:overmaps/features/places/services/places_service.dart';
 import 'package:overmaps/l10n/app_localizations.dart';
-import 'package:overmaps/models/place.dart';
 import 'package:overmaps/models/stacked_maps_model.dart';
-import 'package:overmaps/services/places_service.dart';
 import 'package:overmaps/widgets/bearing_slider.dart';
 import 'package:overmaps/widgets/opacity_slider.dart';
 import 'package:overmaps/widgets/over_map.dart';
 import 'package:overmaps/widgets/zoom_slider.dart';
 import 'package:provider/provider.dart';
-
-// ignore: constant_identifier_names
-const MAX_POLYGONS = 10000;
-// ignore: constant_identifier_names
-const MIN_COORDINATES = 100;
 
 class StackedMaps extends StatefulWidget {
   const StackedMaps({super.key});
@@ -32,6 +27,8 @@ class _StackedMapsState extends State<StackedMaps> {
       Provider.of<StackedMapsModel>(context, listen: false).zoom;
   late double _bearing =
       Provider.of<StackedMapsModel>(context, listen: false).bearing;
+
+  final PlacesService _placesService = PlacesService();
 
   MapController? _frontController;
   MapController? _backController;
@@ -94,6 +91,7 @@ class _StackedMapsState extends State<StackedMaps> {
 
   @override
   void dispose() {
+    _placesService.dispose();
     final style = _vectorStyle;
     _vectorStyle = null;
     super.dispose();
@@ -258,34 +256,29 @@ class _StackedMapsState extends State<StackedMaps> {
     Place place,
     Color boundaryColor,
   ) async {
-    PlacesService placesService = PlacesService();
+    final boundary = await _placesService.getPlaceBoundary(place);
+    final boundaries = <Polyline>[];
 
-    List<String> polygons = await placesService.getPlaceBoundaryPolygons(place);
-    List<Polyline> boundaries = [];
-
-    for (int n = 0; n < polygons.length; n++) {
-      List<LatLng> polylinePoints = List.empty(growable: true);
-      List<String> coordinates = polygons[n].split(' ');
-
-      if (polygons.length > MAX_POLYGONS &&
-          coordinates.length < MIN_COORDINATES) {
-        continue;
+    for (final polygon in boundary.polygons) {
+      if (polygon.outerRing.isNotEmpty) {
+        boundaries.add(
+          Polyline(
+            points: polygon.outerRing,
+            strokeWidth: 2,
+            color: boundaryColor,
+          ),
+        );
       }
-
-      for (String coordinatePair in coordinates) {
-        List<String> latLng = coordinatePair.split(',');
-        if (latLng.length == 2) {
-          polylinePoints
-              .add(LatLng(double.parse(latLng[1]), double.parse(latLng[0])));
+      for (final hole in polygon.holes) {
+        if (hole.isNotEmpty) {
+          boundaries.add(
+            Polyline(
+              points: hole,
+              strokeWidth: 2,
+              color: boundaryColor,
+            ),
+          );
         }
-      }
-
-      if (polylinePoints.isNotEmpty) {
-        boundaries.add(Polyline(
-          points: polylinePoints,
-          strokeWidth: 2,
-          color: boundaryColor,
-        ));
       }
     }
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:overmaps/features/places/models/place.dart';
+import 'package:overmaps/features/places/screens/search_place_screen.dart';
 import 'package:overmaps/models/app_model.dart';
-import 'package:overmaps/models/place.dart';
 import 'package:overmaps/models/stacked_maps_model.dart';
-import 'package:overmaps/screens/search_place.dart';
 import 'package:overmaps/screens/stacked_maps.dart';
 import 'package:overmaps/widgets/opacity_slider.dart';
 import 'package:provider/provider.dart';
@@ -101,12 +101,15 @@ class _HomeState extends State<Home> {
         .frontPlaceBoundaryColor = boundaryColor;
   }
 
-  void searchPlaceScreen(String currentPlace, Function selectedPlace) {
+  void searchPlaceScreen(String currentPlace, ValueChanged<Place> selectedPlace) {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => SearchPlace(
-              currentPlace: currentPlace, selectedPlace: selectedPlace)),
+        builder: (context) => SearchPlaceScreen(
+          currentPlace: currentPlace,
+          onPlaceSelected: selectedPlace,
+        ),
+      ),
     );
   }
 
