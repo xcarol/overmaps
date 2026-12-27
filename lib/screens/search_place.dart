@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/helpers/place_attributes.dart';
 import 'package:overmaps/helpers/snack_bar.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:overmaps/services/places_service.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:overmaps/l10n/app_localizations.dart';
 
 class SearchPlace extends StatefulWidget {
   final String currentPlace;
@@ -52,27 +52,31 @@ class _SearchPlaceState extends State<SearchPlace> {
     );
   }
 
-  void setPlacesListItems(places) {
+  void setPlacesListItems(List<dynamic> places) {
     setState(() {
       placesList = places;
     });
   }
 
   void inputChanged(String value) async {
+    final localeName = AppLocalizations.of(context)!.localeName;
+    final errorMessage = AppLocalizations.of(context)!.errorSearchPlaces;
     final places = await _service
         .searchPlaces(
       value,
-      AppLocalizations.of(context)!.localeName,
+      localeName,
     )
         .catchError((error) {
-      SnackMessage.autoHideSnackBar(
-          context, AppLocalizations.of(context)!.errorSearchPlaces);
+      if (mounted) {
+        SnackMessage.autoHideSnackBar(context, errorMessage);
+      }
       return Future(() => []);
     });
+    if (!mounted) return;
     setPlacesListItems(places);
   }
 
-  placesEditBox() {
+  Container placesEditBox() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
@@ -91,7 +95,7 @@ class _SearchPlaceState extends State<SearchPlace> {
     );
   }
 
-  placesListBox() {
+  Expanded placesListBox() {
     return Expanded(
       child: ListView.builder(
         itemCount: placesList.length,

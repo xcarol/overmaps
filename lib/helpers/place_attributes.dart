@@ -3,6 +3,8 @@
 
 import 'dart:convert';
 
+import 'package:overmaps/helpers/place_attributes.dart' as prefix0;
+
 class PlaceAttributes {
   static const literals = (
     latitude: 'lat',
@@ -27,7 +29,7 @@ class PlaceAttributes {
     placeId = attr[PlaceAttributes.literals.placeId] ?? '';
   }
 
-  copyFrom(PlaceAttributes attributtes) {
+  void copyFrom(PlaceAttributes attributtes) {
     name = attributtes.name;
     latitude = attributtes.latitude;
     longitude = attributtes.longitude;
@@ -43,7 +45,7 @@ class PlaceAttributes {
         '}';
   }
 
-  static decode(String encodedPlace) {
+  static prefix0.PlaceAttributes decode(String encodedPlace) {
     return PlaceAttributes.fromMap(json.decode(encodedPlace));
   }
 }

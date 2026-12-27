@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -177,13 +177,13 @@ class StackedMapsModel extends ChangeNotifier {
 
   set frontPlaceBoundaryColor(Color color) {
     _preferences
-        .setInt(literals.frontPlaceBoundaryColor, color.value)
+        .setInt(literals.frontPlaceBoundaryColor, color.toARGB32())
         .then((bool value) => notifyListeners());
   }
 
   set backPlaceBoundaryColor(Color color) {
     _preferences
-        .setInt(literals.backPlaceBoundaryColor, color.value)
+        .setInt(literals.backPlaceBoundaryColor, color.toARGB32())
         .then((bool value) => notifyListeners());
   }
 

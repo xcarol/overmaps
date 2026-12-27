@@ -54,13 +54,13 @@ class Place {
     return prefix + osmDetails[PlaceAttributes.literals.osmId].toString();
   }
 
-  get lat => _attributes.latitude;
-  get lon => _attributes.longitude;
-  get name => _attributes.name;
-  get placeId => _attributes.placeId;
+  double get lat => _attributes.latitude;
+  double get lon => _attributes.longitude;
+  String get name => _attributes.name;
+  String get placeId => _attributes.placeId;
 
-  set lat(lat) => _attributes.latitude = lat;
-  set lon(lon) => _attributes.longitude = lon;
-  set name(name) => _attributes.name = name;
-  set placeId(placeId) => _attributes.placeId = placeId;
+  set lat(double lat) => _attributes.latitude = lat;
+  set lon(double lon) => _attributes.longitude = lon;
+  set name(String name) => _attributes.name = name;
+  set placeId(String placeId) => _attributes.placeId = placeId;
 }
