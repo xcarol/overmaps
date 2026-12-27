@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/models/app_model.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:overmaps/models/stacked_maps_model.dart';
@@ -32,27 +32,27 @@ class _HomeState extends State<Home> {
           ? hideToolsIcon
           : showToolsIcon;
 
-  get isLeftPlaceInFront =>
+  bool get isLeftPlaceInFront =>
       Provider.of<StackedMapsModel>(context, listen: false).opacity <=
       StackedMapsModel.halfOpacity;
-  get isRightPlaceInFront =>
+  bool get isRightPlaceInFront =>
       Provider.of<StackedMapsModel>(context, listen: false).opacity >
       StackedMapsModel.halfOpacity;
 
-  get rightAlignment =>
+  Alignment get rightAlignment =>
       isRightPlaceInFront ? Alignment.topRight : Alignment.topLeft;
-  get leftAlignment =>
+  Alignment get leftAlignment =>
       isRightPlaceInFront ? Alignment.bottomLeft : Alignment.bottomRight;
-  get rightNameText => Text(
+  Text get rightNameText => Text(
         isRightPlaceInFront ? _rightName : _leftName,
         overflow: TextOverflow.ellipsis,
       );
-  get leftNameText => Text(
+  Text get leftNameText => Text(
         isRightPlaceInFront ? _leftName : _rightName,
         overflow: TextOverflow.ellipsis,
       );
 
-  get toolsRow => Row(
+  Row get toolsRow => Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           SizedBox(
@@ -69,7 +69,7 @@ class _HomeState extends State<Home> {
         ],
       );
 
-  get mapNamesRow => Row(children: [
+  Row get mapNamesRow => Row(children: [
         IconButton(onPressed: searchLeftPlace, icon: const Icon(Icons.search)),
         Expanded(
           child: Column(
@@ -82,7 +82,7 @@ class _HomeState extends State<Home> {
         IconButton(onPressed: searchRightPlace, icon: const Icon(Icons.search)),
       ]);
 
-  get sliderRow => OpacitySlider(
+  OpacitySlider get sliderRow => OpacitySlider(
       Provider.of<StackedMapsModel>(context, listen: false),
       context,
       sliderMoved);
@@ -101,7 +101,7 @@ class _HomeState extends State<Home> {
         .frontPlaceBoundaryColor = boundaryColor;
   }
 
-  searchPlaceScreen(String currentPlace, Function selectedPlace) {
+  void searchPlaceScreen(String currentPlace, Function selectedPlace) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -109,7 +109,7 @@ class _HomeState extends State<Home> {
     );
   }
 
-  showHideTools() {
+  void showHideTools() {
     setState(() {
       if (_showHideToolsIcon == showToolsIcon) {
         _showHideToolsIcon = hideToolsIcon;
@@ -121,7 +121,7 @@ class _HomeState extends State<Home> {
     });
   }
 
-  searchLeftPlace() {
+  void searchLeftPlace() {
     searchPlaceScreen(_leftName, (Place place) {
       setState(() {
         if (isLeftPlaceInFront) {
@@ -135,7 +135,7 @@ class _HomeState extends State<Home> {
     });
   }
 
-  searchRightPlace() {
+  void searchRightPlace() {
     searchPlaceScreen(_rightName, (Place place) {
       setState(() {
         if (isRightPlaceInFront) {
@@ -149,7 +149,7 @@ class _HomeState extends State<Home> {
     });
   }
 
-  sliderMoved(double opacity) {
+  void sliderMoved(double opacity) {
     setState(() {
       Provider.of<StackedMapsModel>(context, listen: false).opacity = opacity;
     });

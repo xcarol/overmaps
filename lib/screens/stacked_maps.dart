@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:overmaps/helpers/snack_bar.dart';
 import 'package:overmaps/models/place.dart';
@@ -10,7 +10,7 @@ import 'package:overmaps/models/stacked_maps_model.dart';
 import 'package:overmaps/widgets/tilt_slider.dart';
 import 'package:overmaps/widgets/zoom_slider.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:overmaps/l10n/app_localizations.dart';
 
 // ignore: constant_identifier_names
 const MAX_POLYGONS = 10000;
@@ -50,7 +50,7 @@ class _StackedMapsState extends State<StackedMaps> {
     target: StackedMapsModel.sydneyLocation,
   );
 
-  get tools => Opacity(
+  Opacity get tools => Opacity(
       opacity: 1.0,
       child: Row(
         children: [
@@ -111,7 +111,7 @@ class _StackedMapsState extends State<StackedMaps> {
         ],
       ));
 
-  frontMap(StackedMapsModel map) => OverMap(
+  OverMap frontMap(StackedMapsModel map) => OverMap(
         place: map.frontPlace.name,
         coordinates: LatLng(map.frontPlace.lat, map.frontPlace.lon),
         boundaries: _frontPlacePolyline,
@@ -123,7 +123,7 @@ class _StackedMapsState extends State<StackedMaps> {
         onCameraMove: frontCameraMove,
       );
 
-  backMap(StackedMapsModel map) => OverMap(
+  OverMap backMap(StackedMapsModel map) => OverMap(
         place: map.backPlace.name,
         coordinates: LatLng(map.backPlace.lat, map.backPlace.lon),
         boundaries: _backPlacePolyline,
@@ -139,7 +139,7 @@ class _StackedMapsState extends State<StackedMaps> {
       ? _opacity
       : StackedMapsModel.opaque - _opacity);
 
-  stackedMaps(frontMap, backMap) => [
+  List<Widget> stackedMaps(Widget frontMap, Widget backMap) => [
         Opacity(opacity: StackedMapsModel.opaque, child: backMap),
         Opacity(opacity: frontMapOpacity, child: frontMap),
       ];
@@ -269,6 +269,7 @@ class _StackedMapsState extends State<StackedMaps> {
   }
 
   void setFrontMapBoundary(StackedMapsModel map) async {
+    final errorMessage = AppLocalizations.of(context)!.errorRetrieveBoundaries;
     _frontPlacePolyline = <Polyline>{
       Polyline(
         polylineId: StackedMapsModel.frontPlacePolylineId,
@@ -281,16 +282,19 @@ class _StackedMapsState extends State<StackedMaps> {
       StackedMapsModel.frontPlacePolylineId,
       map.frontPlaceBoundaryColor,
     ).catchError((error) {
-      SnackMessage.autoHideSnackBar(
-          context, AppLocalizations.of(context)!.errorRetrieveBoundaries);
+      if (mounted) {
+        SnackMessage.autoHideSnackBar(context, errorMessage);
+      }
       return Future(() => _frontPlacePolyline);
     });
+    if (!mounted) return;
     setState(() {
       _frontPlacePolyline = boundary;
     });
   }
 
   void setBackMapBoundary(StackedMapsModel map) async {
+    final errorMessage = AppLocalizations.of(context)!.errorRetrieveBoundaries;
     _backPlacePolyline = <Polyline>{
       Polyline(
         polylineId: StackedMapsModel.backPlacePolylineId,
@@ -303,10 +307,12 @@ class _StackedMapsState extends State<StackedMaps> {
       StackedMapsModel.backPlacePolylineId,
       map.backPlaceBoundaryColor,
     ).catchError((error) {
-      SnackMessage.autoHideSnackBar(
-          context, AppLocalizations.of(context)!.errorRetrieveBoundaries);
+      if (mounted) {
+        SnackMessage.autoHideSnackBar(context, errorMessage);
+      }
       return Future(() => _backPlacePolyline);
     });
+    if (!mounted) return;
     setState(() {
       _backPlacePolyline = boundary;
     });
@@ -364,7 +370,7 @@ class _StackedMapsState extends State<StackedMaps> {
     map.resetUpdateFrontMap();
   }
 
-  void update(map) {
+  void update(StackedMapsModel map) {
     if (_frontPlacePolyline.isEmpty) {
       setFrontMapBoundary(map);
     }

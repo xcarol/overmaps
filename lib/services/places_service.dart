@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:overmaps/l10n/app_localizations.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/models/place.dart';
 import 'package:xml/xml.dart';
 import 'package:http/http.dart' as http;

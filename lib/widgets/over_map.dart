@@ -1,5 +1,5 @@
 import 'dart:io' show Platform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -29,7 +29,7 @@ class OverMap extends StatefulWidget {
   @override
   State createState() => _OverMapState();
 
-  static bearing(GoogleMapController? controller, CameraPosition cameraPosition,
+  static void bearing(GoogleMapController? controller, CameraPosition cameraPosition,
       double newBearing) {
     controller?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(
       target: cameraPosition.target,
@@ -39,7 +39,7 @@ class OverMap extends StatefulWidget {
     )));
   }
 
-  static tilt(GoogleMapController? controller, CameraPosition cameraPosition,
+  static void tilt(GoogleMapController? controller, CameraPosition cameraPosition,
       double newTilt) {
     controller?.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(
       target: cameraPosition.target,
@@ -49,14 +49,14 @@ class OverMap extends StatefulWidget {
     )));
   }
 
-  static zoom(GoogleMapController? controller, double newZoom) {
+  static void zoom(GoogleMapController? controller, double newZoom) {
     controller?.getZoomLevel().then((zoom) => {
           if (zoom != newZoom)
             {controller.moveCamera(CameraUpdate.zoomTo(newZoom))}
         });
   }
 
-  static zoomByCameraPosition(
+  static void zoomByCameraPosition(
       GoogleMapController? controller, CameraPosition position) {
     controller?.getZoomLevel().then((zoom) => {
           if (zoom != position.zoom)
@@ -64,7 +64,7 @@ class OverMap extends StatefulWidget {
         });
   }
 
-  static setCameraPosition(
+  static void setCameraPosition(
       GoogleMapController? controller, CameraPosition position) {
     controller?.moveCamera(CameraUpdate.newCameraPosition(position));
   }
