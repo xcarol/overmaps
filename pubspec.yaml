@@ -76,6 +76,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/logo-icon.png
+    - assets/logo-icon-alt.png
+    - assets/logo-name.png
+    - assets/logo.png
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -111,6 +117,6 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  image_path_android: "lib/assets/logo-icon.png" 
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "lib/assets/logo-icon.png"
+  image_path_android: "assets/logo-icon.png"
+  adaptive_icon_background: "#1E1E1E"
+  adaptive_icon_foreground: "assets/logo-icon.png"

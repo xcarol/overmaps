@@ -5,7 +5,7 @@
 
 # Code Style & Comments Rules
 
-- DO NOT add obvious, redundant, or trivial comments/docstrings (e.g. `/// Formatted author names`, `/// Creates an instance...`, `// Optional metadata`).
+- DO NOT add obvious, redundant, or trivial comments/docstrings (e.g. `/// Creates an instance...`, `// Optional metadata`).
 - Only write comments when strictly necessary to explain complex, non-obvious business logic, workarounds, or subtle edge cases. Always in english.
 
 # Implementation Plan & Task Rules
@@ -24,33 +24,25 @@
 # UI/UX & Design System Rules
 
 - ALWAYS follow the rules defined in `STYLE_GUIDE.md`.
-- STRICTLY DARK MODE: MovieScout is exclusively Dark Mode only. NEVER implement light mode variants or white card/container backgrounds.
+- STRICTLY DARK MODE: Overmaps is exclusively Dark Mode only. NEVER implement light mode variants or white card/container backgrounds.
 - USE DESIGN TOKENS:
   - Spacings: Use `AppSpacing` (`xxs` through `xxxl`), never hardcode raw numbers for padding, margin, or sized boxes.
-  - Border Radii: Use `AppRadius` (`card: 0.0` for large cards, `chip: 12.0` for chips, `dialog: 16.0`, `bottomSheet: 24.0`, `borderSm: 8.0`, etc.).
+  - Border Radii: Use `AppRadius` (`card: 0.0`, `xs: 4.0`, `sm: 8.0`, `chip: 12.0`, `dialog: 16.0`, `bottomSheet: 24.0`, `borderFull: 999.0`, etc.).
   - Breakpoints: Use `AppBreakpoints` (`largeScreenMinWidth = 600.0`, `maxContentWidth = 800.0`, `maxGridCrossAxisExtent = 480.0`).
-  - Colors: Use `Theme.of(context).colorScheme` and `Theme.of(context).extension<CustomColors>()!`. Never hardcode raw hex colors (`Color(0x...)`).
-- IMAGES & FALLBACKS:
-  - ALWAYS use `AppPosterImage` for posters, thumbnails, and avatars.
-  - NEVER replace image fallbacks with generic icons or symbols (`Icons.movie`, `Icons.person`).
-  - Use proper fallback types: `PosterFallbackType.movie` (`movie.png`), `PosterFallbackType.tvShow` (`tvshow.png`), `PosterFallbackType.person` (`person.png`), `PosterFallbackType.user` (`user.png` for community profiles), `PosterFallbackType.account` (`account.png` for own logged-in account).
+  - Colors: Use `Theme.of(context).colorScheme` and `Theme.of(context).extension<CustomColors>()!`. Never hardcode raw hex colors (`Color(0x...)`) outside theme definitions.
+- MAPS & CARTOGRAPHY:
+  - ALWAYS use a dark, low-clutter OpenFreeMap vector style (`fiord` / dark palette) so overlaid maps remain legible without noisy POI or transit clutter.
+  - Geographic boundary colors MUST come from semantic tokens in `CustomColors` (`mapOneBoundary`, `mapTwoBoundary`), never hardcoded `Colors.red` or `Colors.blue`.
+  - Mandatory OpenStreetMap / OpenFreeMap attribution (`© OpenStreetMap · OpenFreeMap`) MUST always remain visible without obstructing controls.
 - RESPONSIVE LAYOUTS:
-  - Detail screens, settings, and forms: Always constrain horizontal expansion with `Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: AppBreakpoints.maxContentWidth), child: ...))`.
-  - Main navigation: Use `NavigationRail` when `maxWidth > 600` and `BottomNavigationBar` when `maxWidth <= 600`.
-  - Lists: Adapt to `GridView.builder` with `SliverGridDelegateWithMaxCrossAxisExtent` on wide screens.
+  - Search screens, forms, settings, and desktop floating control panels: Always constrain horizontal expansion with `Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: AppBreakpoints.maxContentWidth), child: ...))`.
+  - Adapt layouts using `LayoutBuilder` and `AppBreakpoints` (`largeScreenMinWidth = 600.0`), never platform or physical hardware guesses.
+  - Lists: Adapt cleanly across mobile, tablet, desktop, and web viewports (using `GridView.builder` with `SliverGridDelegateWithMaxCrossAxisExtent` when wide grid layouts apply).
 - EMPTY & ERROR STATES:
   - Use `AppEmptyState` for empty lists and search results instead of bare text.
   - Use `AppErrorView` with retry callback (`onRetry`) instead of infinite loading spinners or blank screens.
 
-# Web Companion Rules
-
-- ANDROID AS UI MODEL: For the web companion (`backend/`), follow the Android (Flutter) app's UI, layout structure, information hierarchy, and visual design (`STYLE_GUIDE.md`) as the primary reference model. Only deviate when necessary for web coherence and usability (e.g., URL routing, native browser semantics, hover/keyboard interactions, SEO/OpenGraph, or responsive desktop ergonomics).
-- MIRROR FEATURE-FIRST STRUCTURE: Organize `backend/src/lib/components/` and `backend/src/lib/server/` by `core/` + feature folders (`titles/`, `seasons/`, `people/`, `discovery/`) matching `lib/core/` and `lib/features/` (see `backend/README.md`).
-
 # Project Documentation References
 
-- `DEVELOP.md`: Environment setup, integrations (Firebase, TMDB, OMDb, Supabase, Vercel), and the **Feature-First** architecture overview (based on `https://docs.flutter.dev/app-architecture`).
-- `STYLE_GUIDE.md`: Design system, dark-mode tokens, responsive breakpoints, spacing, radii, and fallback image rules.
-- `backend/README.md`: SvelteKit web companion architecture, feature-first folder layout, shared i18n/assets sync, and Vercel deployment.
-- `NOTIFICATIONS.md`: Watchlist update and notification evaluation flows.
-- `DATABASE BACKUP.md`: Database schema and backup/export documentation.
+- `DEVELOP.md`: Environment setup, multiplatform build tools (Linux, Web, Android, iOS, macOS, Windows), Nominatim/OpenFreeMap/Firebase integrations, and the **Feature-First** architecture overview (`lib/core/` + `lib/features/map_overlay/` + `lib/features/places/`, based on `https://docs.flutter.dev/app-architecture`).
+- `STYLE_GUIDE.md`: Design system, strictly dark-mode tokens, semantic boundary colors, responsive breakpoints, spacing, radii, and map overlay UI patterns.
