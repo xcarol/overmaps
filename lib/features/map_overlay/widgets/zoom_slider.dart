@@ -15,6 +15,8 @@ class ZoomSlider extends StatelessWidget {
     required this.onChanged,
   });
 
+  String _formatZoom(double rawValue) => rawValue.toStringAsFixed(1);
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -22,15 +24,19 @@ class ZoomSlider extends StatelessWidget {
 
     return RotatedBox(
       quarterTurns: 3,
-      child: Slider(
-        value: clamped,
-        min: min,
-        max: max,
-        label: clamped.toStringAsFixed(1),
-        activeColor: colorScheme.primary,
-        inactiveColor: colorScheme.secondary,
-        thumbColor: colorScheme.onSurface,
-        onChanged: onChanged,
+      child: Semantics(
+        label: 'Zoom',
+        child: Slider(
+          value: clamped,
+          min: min,
+          max: max,
+          label: _formatZoom(clamped),
+          semanticFormatterCallback: _formatZoom,
+          activeColor: colorScheme.primary,
+          inactiveColor: colorScheme.outline,
+          thumbColor: colorScheme.onSurface,
+          onChanged: onChanged,
+        ),
       ),
     );
   }

@@ -1,6 +1,8 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/core/services/error_service.dart';
+import 'package:overmaps/core/theme/app_breakpoints.dart';
 import 'package:overmaps/core/theme/app_radius.dart';
 import 'package:overmaps/core/theme/app_spacing.dart';
 import 'package:overmaps/core/theme/custom_colors.dart';
@@ -83,12 +85,71 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
     };
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildStyleErrorBanner(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final customColors = theme.extension<CustomColors>()!;
     final loc = AppLocalizations.of(context)!;
+
+    return FocusTraversalOrder(
+      order: const NumericFocusOrder(1.0),
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        sortKey: const OrdinalSortKey(1.0),
+        child: Material(
+          color: customColors.floatingPanelBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.chip,
+            side: BorderSide(color: colorScheme.error),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.md,
+              right: AppSpacing.xs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.wifi_off,
+                  size: 16,
+                  color: colorScheme.error,
+                ),
+                AppSpacing.gapXs,
+                Flexible(
+                  child: Text(
+                    loc.errorMessageGeneric,
+                    softWrap: true,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: AppSpacing.xxxl,
+                    minHeight: AppSpacing.xxxl,
+                  ),
+                  tooltip: loc.retry,
+                  icon: Icon(
+                    Icons.refresh,
+                    color: colorScheme.primary,
+                  ),
+                  onPressed: _loadVectorStyle,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final customColors = Theme.of(context).extension<CustomColors>()!;
 
     return Consumer<StackedMapsModel>(
       builder: (context, model, _) {
@@ -97,126 +158,158 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
         final backColor =
             _resolveBoundaryColor(customColors, model.backColorRole);
 
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Opacity(
-              opacity: StackedMapsModel.opaque,
-              child: OverMap(
-                camera: model.backCamera,
-                syncRevision: model.backCameraRevision,
-                boundary: model.backBoundary,
-                boundaryColor: backColor,
-                markerPoint: GeoPoint(model.backPlace.lat, model.backPlace.lon),
-                vectorStyle: _vectorStyle,
-                minZoom: StackedMapsModel.minZoom,
-                maxZoom: StackedMapsModel.maxZoom,
-                interactive: false,
-              ),
-            ),
-            Opacity(
-              opacity: model.frontMapOpacity,
-              child: OverMap(
-                camera: model.frontCamera,
-                syncRevision: model.frontCameraRevision,
-                boundary: model.frontBoundary,
-                boundaryColor: frontColor,
-                markerPoint:
-                    GeoPoint(model.frontPlace.lat, model.frontPlace.lon),
-                vectorStyle: _vectorStyle,
-                minZoom: StackedMapsModel.minZoom,
-                maxZoom: StackedMapsModel.maxZoom,
-                interactive: true,
-                onCameraGesture: model.updateFrontCameraFromGesture,
-              ),
-            ),
-            const Positioned(
-              top: AppSpacing.sm,
-              left: AppSpacing.sm,
-              child: SafeArea(
-                bottom: false,
-                child: OsmAttributionBadge(),
-              ),
-            ),
-            if (_hasStyleError)
-              Positioned(
-                top: AppSpacing.sm,
-                right: AppSpacing.sm,
-                child: SafeArea(
-                  bottom: false,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: customColors.floatingPanelBackground,
-                      borderRadius: AppRadius.chip,
-                      border: Border.all(color: colorScheme.error),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: AppSpacing.md,
-                        right: AppSpacing.xs,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.wifi_off,
-                            size: 16,
-                            color: colorScheme.error,
-                          ),
-                          AppSpacing.gapXs,
-                          Text(
-                            loc.errorMessageGeneric,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                          IconButton(
-                            constraints: const BoxConstraints(
-                              minWidth: AppSpacing.xxxl,
-                              minHeight: AppSpacing.xxxl,
-                            ),
-                            tooltip: loc.retry,
-                            icon: Icon(
-                              Icons.refresh,
-                              color: colorScheme.primary,
-                            ),
-                            onPressed: _loadVectorStyle,
-                          ),
-                        ],
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide =
+                constraints.maxWidth > AppBreakpoints.largeScreenMinWidth;
+            final inset = isWide ? AppSpacing.md : AppSpacing.sm;
+            final bottomClearance = model.showTools ? 216.0 : 140.0;
+            final availableZoomHeight =
+                constraints.maxHeight - AppSpacing.xxxl - bottomClearance;
+            final showZoomSlider =
+                model.showTools && availableZoomHeight >= 112.0;
+            final zoomSliderHeight =
+                (availableZoomHeight - AppSpacing.lg).clamp(96.0, 180.0);
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeSemantics(
+                  child: ExcludeFocus(
+                    child: Opacity(
+                      opacity: StackedMapsModel.opaque,
+                      child: OverMap(
+                        camera: model.backCamera,
+                        syncRevision: model.backCameraRevision,
+                        boundary: model.backBoundary,
+                        boundaryColor: backColor,
+                        markerPoint:
+                            GeoPoint(model.backPlace.lat, model.backPlace.lon),
+                        vectorStyle: _vectorStyle,
+                        minZoom: StackedMapsModel.minZoom,
+                        maxZoom: StackedMapsModel.maxZoom,
+                        interactive: false,
                       ),
                     ),
                   ),
                 ),
-              ),
-            if (model.showTools)
-              Positioned(
-                right: AppSpacing.sm,
-                top: AppSpacing.xxxl,
-                bottom: 200.0,
-                child: SafeArea(
-                  child: Center(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: customColors.floatingPanelBackground,
-                        borderRadius: AppRadius.chip,
-                        border: Border.all(color: customColors.dividerColor),
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(4.0),
+                  child: Semantics(
+                    sortKey: const OrdinalSortKey(4.0),
+                    child: Opacity(
+                      opacity: model.frontMapOpacity,
+                      child: OverMap(
+                        camera: model.frontCamera,
+                        syncRevision: model.frontCameraRevision,
+                        boundary: model.frontBoundary,
+                        boundaryColor: frontColor,
+                        markerPoint: GeoPoint(
+                          model.frontPlace.lat,
+                          model.frontPlace.lon,
+                        ),
+                        vectorStyle: _vectorStyle,
+                        minZoom: StackedMapsModel.minZoom,
+                        maxZoom: StackedMapsModel.maxZoom,
+                        interactive: true,
+                        onCameraGesture: model.updateFrontCameraFromGesture,
                       ),
-                      child: Padding(
-                        padding: AppSpacing.edgeInsetsVSm,
-                        child: SizedBox(
-                          height: 180.0,
-                          width: AppSpacing.xxxl,
-                          child: ZoomSlider(
-                            value: model.zoom,
-                            onChanged: model.setZoom,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: inset,
+                  left: inset,
+                  right: inset,
+                  child: SafeArea(
+                    bottom: false,
+                    child: isWide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              FocusTraversalOrder(
+                                order: const NumericFocusOrder(5.0),
+                                child: Semantics(
+                                  sortKey: const OrdinalSortKey(5.0),
+                                  child: const OsmAttributionBadge(),
+                                ),
+                              ),
+                              if (_hasStyleError) ...[
+                                AppSpacing.gapMd,
+                                Flexible(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 420.0,
+                                    ),
+                                    child: _buildStyleErrorBanner(context),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: FocusTraversalOrder(
+                                  order: const NumericFocusOrder(5.0),
+                                  child: Semantics(
+                                    sortKey: const OrdinalSortKey(5.0),
+                                    child: const OsmAttributionBadge(),
+                                  ),
+                                ),
+                              ),
+                              if (_hasStyleError) ...[
+                                AppSpacing.gapXs,
+                                _buildStyleErrorBanner(context),
+                              ],
+                            ],
+                          ),
+                  ),
+                ),
+                if (showZoomSlider)
+                  Positioned(
+                    right: inset,
+                    top: AppSpacing.xxxl,
+                    bottom: bottomClearance,
+                    child: SafeArea(
+                      child: Center(
+                        child: FocusTraversalOrder(
+                          order: const NumericFocusOrder(3.0),
+                          child: Semantics(
+                            sortKey: const OrdinalSortKey(3.0),
+                            child: Material(
+                              color: customColors.floatingPanelBackground,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: AppRadius.chip,
+                                side: BorderSide(
+                                  color: customColors.dividerColor,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Padding(
+                                padding: AppSpacing.edgeInsetsVSm,
+                                child: SizedBox(
+                                  height: zoomSliderHeight,
+                                  width: AppSpacing.xxxl,
+                                  child: ZoomSlider(
+                                    value: model.zoom,
+                                    onChanged: model.setZoom,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         );
       },
     );

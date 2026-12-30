@@ -32,6 +32,7 @@ class _SearchPlaceScreenState extends State<SearchPlaceScreen> {
   late final PlacesService _service;
   late final bool _ownsService;
   late final TextEditingController _controller;
+  final FocusNode _searchFocusNode = FocusNode();
 
   Timer? _debounceTimer;
   int _requestId = 0;
@@ -62,6 +63,7 @@ class _SearchPlaceScreenState extends State<SearchPlaceScreen> {
     _debounceTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
+    _searchFocusNode.dispose();
     if (_ownsService) {
       _service.dispose();
     }
@@ -128,6 +130,7 @@ class _SearchPlaceScreenState extends State<SearchPlaceScreen> {
     _debounceTimer?.cancel();
     _controller.clear();
     _onQueryChanged('');
+    _searchFocusNode.requestFocus();
   }
 
   @override
@@ -149,12 +152,20 @@ class _SearchPlaceScreenState extends State<SearchPlaceScreen> {
                 padding: AppSpacing.edgeInsetsAllLg,
                 child: TextField(
                   controller: _controller,
+                  focusNode: _searchFocusNode,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     labelText: loc.findPlace,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _controller.text.isNotEmpty
                         ? IconButton(
+                            constraints: const BoxConstraints(
+                              minWidth: AppSpacing.xxxl,
+                              minHeight: AppSpacing.xxxl,
+                            ),
+                            tooltip:
+                                MaterialLocalizations.of(context)
+                                    .closeButtonTooltip,
                             icon: const Icon(Icons.clear),
                             onPressed: _clearQuery,
                           )
@@ -183,7 +194,14 @@ class _SearchPlaceScreenState extends State<SearchPlaceScreen> {
     final colorScheme = theme.colorScheme;
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(
+        child: Semantics(
+          liveRegion: true,
+          child: CircularProgressIndicator(
+            semanticsLabel: loc.findPlace,
+          ),
+        ),
+      );
     }
 
     if (_error != null) {

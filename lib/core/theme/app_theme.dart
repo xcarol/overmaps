@@ -65,6 +65,8 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
+          tapTargetSize: MaterialTapTargetSize.padded,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.button,
           ),
@@ -72,6 +74,8 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
+          tapTargetSize: MaterialTapTargetSize.padded,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.button,
           ),
@@ -79,6 +83,8 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
+          tapTargetSize: MaterialTapTargetSize.padded,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.button,
           ),
@@ -86,14 +92,22 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
+          tapTargetSize: MaterialTapTargetSize.padded,
           shape: const RoundedRectangleBorder(
             borderRadius: AppRadius.button,
           ),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
       sliderTheme: SliderThemeData(
         activeTrackColor: colorScheme.primary,
-        inactiveTrackColor: colorScheme.secondary,
+        inactiveTrackColor: colorScheme.outline,
         thumbColor: colorScheme.primary,
         overlayColor: colorScheme.primary.withValues(alpha: 0.16),
       ),

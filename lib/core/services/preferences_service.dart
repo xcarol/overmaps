@@ -21,8 +21,10 @@ class PreferencesService {
     return instance;
   }
 
-  Future<void> init() async {
-    _preferences ??= await SharedPreferences.getInstance();
+  Future<void> init({bool force = false}) async {
+    if (force || _preferences == null) {
+      _preferences = await SharedPreferences.getInstance();
+    }
   }
 
   bool? getBool(String key) => prefs.getBool(key);

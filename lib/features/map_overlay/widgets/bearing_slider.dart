@@ -19,6 +19,8 @@ class BearingSlider extends StatelessWidget {
     required this.onReset,
   });
 
+  String _formatDegrees(double rawValue) => '${rawValue.round()}°';
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -26,36 +28,43 @@ class BearingSlider extends StatelessWidget {
     final clamped =
         value.clamp(StackedMapsModel.minBearing, StackedMapsModel.maxBearing);
     final isRotated = clamped.abs() > 0.5;
+    final sliderLabel =
+        isCoupled ? loc.coupledRotationTooltip : loc.individualRotationTooltip;
 
     return Row(
       children: [
-        IconButton(
-          constraints: const BoxConstraints(
-            minWidth: AppSpacing.xxxl,
-            minHeight: AppSpacing.xxxl,
+        Semantics(
+          toggled: isCoupled,
+          child: IconButton(
+            constraints: const BoxConstraints(
+              minWidth: AppSpacing.xxxl,
+              minHeight: AppSpacing.xxxl,
+            ),
+            tooltip: sliderLabel,
+            icon: Icon(
+              isCoupled ? Icons.link : Icons.link_off,
+              color: isCoupled
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant,
+            ),
+            onPressed: onToggleCoupled,
           ),
-          tooltip: isCoupled
-              ? loc.coupledRotationTooltip
-              : loc.individualRotationTooltip,
-          icon: Icon(
-            isCoupled ? Icons.link : Icons.link_off,
-            color: isCoupled
-                ? colorScheme.primary
-                : colorScheme.onSurfaceVariant,
-          ),
-          onPressed: onToggleCoupled,
         ),
         Expanded(
-          child: Slider(
-            value: clamped,
-            min: StackedMapsModel.minBearing,
-            max: StackedMapsModel.maxBearing,
-            divisions: 360,
-            label: '${clamped.round()}°',
-            activeColor: colorScheme.primary,
-            inactiveColor: colorScheme.secondary,
-            thumbColor: colorScheme.onSurface,
-            onChanged: onChanged,
+          child: Semantics(
+            label: sliderLabel,
+            child: Slider(
+              value: clamped,
+              min: StackedMapsModel.minBearing,
+              max: StackedMapsModel.maxBearing,
+              divisions: 360,
+              label: _formatDegrees(clamped),
+              semanticFormatterCallback: _formatDegrees,
+              activeColor: colorScheme.primary,
+              inactiveColor: colorScheme.outline,
+              thumbColor: colorScheme.onSurface,
+              onChanged: onChanged,
+            ),
           ),
         ),
         IconButton(
@@ -70,7 +79,7 @@ class BearingSlider extends StatelessWidget {
                 ? colorScheme.primary
                 : colorScheme.onSurfaceVariant,
           ),
-          onPressed: onReset,
+          onPressed: isRotated ? onReset : null,
         ),
       ],
     );

@@ -20,9 +20,9 @@ class ThemeService with ChangeNotifier {
   ScrollbarThemeData get darkScrollbarTheme => ScrollbarThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.dragged)) {
-            return _darkColorScheme.onSurfaceVariant.withValues(alpha: 0.8);
+            return _darkColorScheme.onSurfaceVariant.withValues(alpha: 0.85);
           }
-          return _darkColorScheme.onSurfaceVariant.withValues(alpha: 0.5);
+          return _darkColorScheme.onSurfaceVariant.withValues(alpha: 0.65);
         }),
         thickness: WidgetStateProperty.all(5.0),
         radius: AppRadius.radiusSm,
@@ -51,14 +51,14 @@ class ThemeService with ChangeNotifier {
     onTertiary: Color(0xFF333333),
     tertiaryContainer: Color(0xFF3D321F),
     onTertiaryContainer: Color(0xFFFCEBC7),
-    error: Color(0xFFEF4444),
-    onError: Color(0xFFFFFFFF),
+    error: Color(0xFFF87171),
+    onError: Color(0xFF121212),
     surface: Color(0xFF1E1E1E),
     surfaceContainerLow: Color(0xFF171717),
     onSurface: Color(0xFFF5F5F5),
     onSurfaceVariant: Color(0xFF9E9E9E),
     surfaceContainerHighest: Color(0xFF2B2B2B),
-    outline: Color(0xFF404040),
+    outline: Color(0xFF757575),
     outlineVariant: Color(0xFF2E2E2E),
   );
 
@@ -67,7 +67,7 @@ class ThemeService with ChangeNotifier {
     appBarText: Color(0xFFF5F5F5),
     chipCardBackground: Color(0xFF2B2B2B),
     dividerColor: Color(0xFF333333),
-    destructiveAction: Color(0xFFEF4444),
+    destructiveAction: Color(0xFFF87171),
     mapOneBoundary: Color(0xFF2DD4BF),
     mapTwoBoundary: Color(0xFFE5BA73),
     floatingPanelBackground: Color(0xE61E1E1E),

@@ -31,7 +31,7 @@ class AppEmptyState extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
           vertical: AppSpacing.xxl,
@@ -46,6 +46,7 @@ class AppEmptyState extends StatelessWidget {
                 imageAsset!,
                 height: imageHeight,
                 fit: BoxFit.contain,
+                excludeFromSemantics: true,
               )
             else
               Icon(
@@ -54,13 +55,16 @@ class AppEmptyState extends StatelessWidget {
                 color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
               ),
             AppSpacing.gapLg,
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
             if (message != null && message!.isNotEmpty) ...[
               AppSpacing.gapSm,

@@ -28,57 +28,64 @@ class AppErrorView extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xxl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (imageAsset != null && imageAsset!.isNotEmpty)
-              Image.asset(
-                imageAsset!,
-                height: imageHeight,
-                fit: BoxFit.contain,
-              )
-            else
-              Icon(
-                icon ?? Icons.error_outline_rounded,
-                size: iconSize,
-                color: colorScheme.error,
-              ),
-            AppSpacing.gapLg,
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            if (message != null && message!.isNotEmpty) ...[
-              AppSpacing.gapSm,
-              Text(
-                message!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+    return Semantics(
+      liveRegion: true,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl,
+            vertical: AppSpacing.xxl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (imageAsset != null && imageAsset!.isNotEmpty)
+                Image.asset(
+                  imageAsset!,
+                  height: imageHeight,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                )
+              else
+                Icon(
+                  icon ?? Icons.error_outline_rounded,
+                  size: iconSize,
+                  color: colorScheme.error,
                 ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (onRetry != null) ...[
               AppSpacing.gapLg,
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(retryLabel ?? 'Retry'),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
+              if (message != null && message!.isNotEmpty) ...[
+                AppSpacing.gapSm,
+                Text(
+                  message!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (onRetry != null) ...[
+                AppSpacing.gapLg,
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: Text(retryLabel ?? 'Retry'),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

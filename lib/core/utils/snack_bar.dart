@@ -27,13 +27,14 @@ class SnackMessage {
           builder: (innerContext) {
             final theme = Theme.of(innerContext);
             final colorScheme = theme.colorScheme;
+            final okLabel = MaterialLocalizations.of(innerContext).okButtonLabel;
             return Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Text(
                     message,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -41,12 +42,12 @@ class SnackMessage {
                 AppSpacing.gapSm,
                 TextButton(
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
+                    minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
                     padding: AppSpacing.edgeInsetsHSm,
                     foregroundColor: colorScheme.primary,
                   ),
                   onPressed: scaffold.hideCurrentSnackBar,
-                  child: const Text('OK'),
+                  child: Text(okLabel),
                 ),
               ],
             );
@@ -84,13 +85,15 @@ class SnackMessage {
           builder: (innerContext) {
             final theme = Theme.of(innerContext);
             final colorScheme = theme.colorScheme;
+            final closeTooltip =
+                MaterialLocalizations.of(innerContext).closeButtonTooltip;
             return Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Text(
                     message,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -98,7 +101,7 @@ class SnackMessage {
                 AppSpacing.gapSm,
                 TextButton(
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
+                    minimumSize: const Size(AppSpacing.xxxl, AppSpacing.xxxl),
                     padding: AppSpacing.edgeInsetsHSm,
                     foregroundColor: colorScheme.primary,
                   ),
@@ -111,11 +114,11 @@ class SnackMessage {
                 if (showCloseIcon) ...[
                   AppSpacing.gapXxs,
                   IconButton(
-                    visualDensity: VisualDensity.compact,
+                    tooltip: closeTooltip,
                     padding: AppSpacing.edgeInsetsAllZero,
                     constraints: const BoxConstraints(
-                      minWidth: AppSpacing.xxl,
-                      minHeight: AppSpacing.xxl,
+                      minWidth: AppSpacing.xxxl,
+                      minHeight: AppSpacing.xxxl,
                     ),
                     icon: Icon(
                       Icons.close,

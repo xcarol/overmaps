@@ -18,7 +18,7 @@ class OsmAttributionBadge extends StatelessWidget {
     return IgnorePointer(
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(UiUtils.clampedTextScale(context)),
+          textScaler: UiUtils.clampedTextScaler(context),
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(

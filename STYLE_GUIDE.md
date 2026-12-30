@@ -39,12 +39,12 @@ Location: [`lib/core/theme/custom_colors.dart`](lib/core/theme/custom_colors.dar
   - `surfaceContainerHighest`: Elevated containers, dialogs, bottom sheets, input backgrounds, and chips (`#2B2B2B`).
   - `onSurface`: Primary text and icons on dark surfaces (`#F5F5F5`).
   - `onSurfaceVariant`: Secondary text, subtitles, attribution text, and helper labels (`#9E9E9E`).
-  - `error` / `onError`: Destructive actions, warnings, and error messages (`#EF4444` / `#FFFFFF`).
+  - `error` / `onError`: Destructive actions, warnings, and error messages (`#F87171` / `#121212`).
 - **Semantic Extensions (`Theme.of(context).extension<CustomColors>()!`):**
   - `appBarBackground` / `appBarText`: Main app bar background (`#121212`) and title/icon color (`#F5F5F5`).
   - `chipCardBackground`: Background for compact elevated surfaces and chips (`#2B2B2B`).
   - `dividerColor`: Subtle borders and dividers (`#333333`).
-  - `destructiveAction`: Destructive or reset error emphasis (`#EF4444`).
+  - `destructiveAction`: Destructive or reset error emphasis (`#F87171`).
   - `mapOneBoundary`: High-contrast cyan-teal (`#2DD4BF`) for the first location's outline, marker, and search indicator.
   - `mapTwoBoundary`: High-contrast warm amber (`#E5BA73`) for the second location's outline, marker, and search indicator.
   - `floatingPanelBackground`: Translucent dark surface (`#E61E1E1E`) for floating control panels rendered directly above the stacked maps.
@@ -90,7 +90,7 @@ Location: [`lib/core/theme/app_typography.dart`](lib/core/theme/app_typography.d
   - `bodyLarge` / `bodyMedium` (16sp / 14sp): Search results, descriptions, and empty/error messages.
   - `bodySmall` (12sp): Secondary coordinates, helper text, and attribution.
   - `labelMedium` (12sp bold/medium): Slider readouts, badges, and compact action labels.
-- **Accessibility Bounds:** When rendering text in layout-critical or fixed-size containers (such as floating map overlays or attribution pills), wrap with [`UiUtils.clampedTextScale(context)`](lib/core/utils/ui_utils.dart) to clamp text scaling between `1.0` and `1.3`.
+- **Accessibility Bounds:** When rendering text in layout-critical or fixed-size containers (such as floating map overlays or attribution pills), wrap with [`UiUtils.clampedTextScaler(context)`](lib/core/utils/ui_utils.dart) to clamp text scaling between `1.0` and `2.0`.
 
 ### 2.5 Responsive Breakpoints (`AppBreakpoints`)
 

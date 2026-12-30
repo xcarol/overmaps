@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class UiUtils {
   static const double minTextScale = 1.0;
-  static const double maxTextScale = 1.3;
+  static const double maxTextScale = 2.0;
 
   static double scaleFactor(
     BuildContext context,
@@ -19,5 +19,16 @@ class UiUtils {
     double max = maxTextScale,
   }) {
     return scaleFactor(context, 1.0, min, max);
+  }
+
+  static TextScaler clampedTextScaler(
+    BuildContext context, {
+    double min = minTextScale,
+    double max = maxTextScale,
+  }) {
+    return MediaQuery.textScalerOf(context).clamp(
+      minScaleFactor: min,
+      maxScaleFactor: max,
+    );
   }
 }
