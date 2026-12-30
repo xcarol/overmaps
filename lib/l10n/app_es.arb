@@ -1,5 +1,16 @@
 {
   "findPlace": "Busca un lugar...",
-  "errorSearchPlaces": "'Error obteniendo los lugres!'",
-  "errorRetrieveBoundaries": "'Error obteniendo el contorno!'"
+  "errorSearchPlaces": "Error obteniendo los lugares",
+  "errorRetrieveBoundaries": "Error obteniendo el contorno",
+  "retry": "Reintentar",
+  "errorMessageGeneric": "Se ha producido un error. Inténtalo de nuevo más tarde.",
+  "networkErrorMessage": "No se pudo conectar con el servidor. Comprueba tu conexión a internet.",
+  "emptySearchTitle": "No se encontraron resultados",
+  "emptySearchMessage": "Prueba con otro nombre de ciudad, región o país.",
+  "searchMinCharsHint": "Escribe al menos 3 caracteres para buscar un lugar.",
+  "resetBearingTooltip": "Restablecer orientación al norte",
+  "coupledRotationTooltip": "Rotación conjunta de ambos mapas",
+  "individualRotationTooltip": "Rotación individual del mapa activo",
+  "switchActiveMapTooltip": "Intercambiar mapa activo",
+  "osmAttribution": "© OpenStreetMap · OpenFreeMap"
 }

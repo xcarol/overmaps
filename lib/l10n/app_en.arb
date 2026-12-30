@@ -1,5 +1,16 @@
 {
   "findPlace": "Find place...",
-  "errorSearchPlaces": "'Error retrieving places!'",
-  "errorRetrieveBoundaries": "'Error retrieving boundaries!'"
+  "errorSearchPlaces": "Error retrieving places",
+  "errorRetrieveBoundaries": "Error retrieving boundaries",
+  "retry": "Retry",
+  "errorMessageGeneric": "An error occurred. Please try again later.",
+  "networkErrorMessage": "Unable to connect to the server. Please check your internet connection.",
+  "emptySearchTitle": "No results found",
+  "emptySearchMessage": "Try a different city, region, or country name.",
+  "searchMinCharsHint": "Type at least 3 characters to search for a place.",
+  "resetBearingTooltip": "Reset orientation to north",
+  "coupledRotationTooltip": "Coupled rotation of both maps",
+  "individualRotationTooltip": "Individual rotation of active map",
+  "switchActiveMapTooltip": "Switch active map",
+  "osmAttribution": "© OpenStreetMap · OpenFreeMap"
 }
