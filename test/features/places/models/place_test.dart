@@ -11,6 +11,7 @@ void main() {
         lat: 41.35967,
         lon: 2.09969,
         placeId: 'R347949',
+        bboxSpan: 0.06,
       );
 
       final fromMap = Place.fromJson(place.toJson());
@@ -42,6 +43,7 @@ void main() {
         'lon': '2.1774322',
         'osm_type': 'relation',
         'osm_id': 347950,
+        'boundingbox': ['41.3200040', '41.4695761', '2.0523333', '2.2280099'],
       });
       final way = Place.fromNominatimJson({
         'display_name': 'Carrer Major, Girona',
@@ -59,7 +61,9 @@ void main() {
       });
 
       expect(relation.placeId, 'R347950');
+      expect(relation.bboxSpan, closeTo(0.1756766, 1e-6));
       expect(way.placeId, 'W1234');
+      expect(way.bboxSpan, isNull);
       expect(way.name, 'Carrer Major');
       expect(node.placeId, 'N56');
     });
@@ -158,6 +162,53 @@ void main() {
         }).isEmpty,
         isTrue,
       );
+    });
+
+    test('parses GeometryCollection and filters degenerate or sub-span rings', () {
+      final boundary = GeoBoundary.fromGeoJson(
+        {
+          'type': 'GeometryCollection',
+          'geometries': [
+            {
+              'type': 'Point',
+              'coordinates': [2.1744, 41.4036],
+            },
+            {
+              'type': 'Polygon',
+              'coordinates': [
+                [
+                  [2.0, 41.0],
+                  [2.5, 41.0],
+                  [2.5, 41.5],
+                  [2.0, 41.0],
+                ],
+                // Degenerate collapsed hole (< 3 distinct vertices)
+                [
+                  [2.1, 41.1],
+                  [2.1, 41.1],
+                  [2.1, 41.1],
+                ],
+              ],
+            },
+            // Micro-islet smaller than minRingSpan
+            {
+              'type': 'Polygon',
+              'coordinates': [
+                [
+                  [3.0, 42.0],
+                  [3.0001, 42.0],
+                  [3.0001, 42.0001],
+                  [3.0, 42.0],
+                ],
+              ],
+            },
+          ],
+        },
+        minRingSpan: 0.001,
+      );
+
+      expect(boundary.polygons, hasLength(1));
+      expect(boundary.polygons.first.holes, isEmpty);
     });
   });
 }

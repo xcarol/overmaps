@@ -24,41 +24,78 @@ class GeoBoundary {
   bool get isEmpty => polygons.isEmpty;
   bool get isNotEmpty => polygons.isNotEmpty;
 
-  factory GeoBoundary.fromGeoJson(Object? geoJson) {
+  factory GeoBoundary.fromGeoJson(
+    Object? geoJson, {
+    double minRingSpan = 0.0,
+  }) {
+    final polygons = _extractPolygons(geoJson, minRingSpan: minRingSpan);
+    if (polygons.isEmpty && minRingSpan > 0.0) {
+      return GeoBoundary(
+        polygons: _extractPolygons(geoJson, minRingSpan: 0.0),
+      );
+    }
+    return GeoBoundary(polygons: polygons);
+  }
+
+  static List<GeoPolygon> _extractPolygons(
+    Object? geoJson, {
+    required double minRingSpan,
+  }) {
     return switch (geoJson) {
       {'type': 'Polygon', 'coordinates': final List<Object?> rings} =>
-        _parseSinglePolygon(rings),
+        _parseSinglePolygon(rings, minRingSpan: minRingSpan),
       {'type': 'MultiPolygon', 'coordinates': final List<Object?> polygons} =>
-        _parseMultiPolygon(polygons),
-      _ => const GeoBoundary.empty(),
+        _parseMultiPolygon(polygons, minRingSpan: minRingSpan),
+      {
+        'type': 'GeometryCollection',
+        'geometries': final List<Object?> geometries,
+      } =>
+        [
+          for (final geometry in geometries)
+            ..._extractPolygons(geometry, minRingSpan: minRingSpan),
+        ],
+      _ => const [],
     };
   }
 
-  static GeoBoundary _parseSinglePolygon(List<Object?> rawRings) {
-    final polygon = _parsePolygonRings(rawRings);
-    if (polygon == null) return const GeoBoundary.empty();
-    return GeoBoundary(polygons: [polygon]);
+  static List<GeoPolygon> _parseSinglePolygon(
+    List<Object?> rawRings, {
+    required double minRingSpan,
+  }) {
+    final polygon = _parsePolygonRings(rawRings, minRingSpan: minRingSpan);
+    if (polygon == null) return const [];
+    return [polygon];
   }
 
-  static GeoBoundary _parseMultiPolygon(List<Object?> rawPolygons) {
+  static List<GeoPolygon> _parseMultiPolygon(
+    List<Object?> rawPolygons, {
+    required double minRingSpan,
+  }) {
     final result = <GeoPolygon>[];
     for (final rawRings in rawPolygons) {
       if (rawRings is! List<Object?>) continue;
-      final polygon = _parsePolygonRings(rawRings);
+      final polygon = _parsePolygonRings(rawRings, minRingSpan: minRingSpan);
       if (polygon != null) result.add(polygon);
     }
-    return GeoBoundary(polygons: result);
+    return result;
   }
 
-  static GeoPolygon? _parsePolygonRings(List<Object?> rawRings) {
+  static GeoPolygon? _parsePolygonRings(
+    List<Object?> rawRings, {
+    required double minRingSpan,
+  }) {
     if (rawRings.isEmpty) return null;
     final outer = _parseRing(rawRings.first);
     if (outer.isEmpty) return null;
+    if (minRingSpan > 0.0 && _ringMaxSpan(outer) < minRingSpan) return null;
 
     final holes = <List<LatLng>>[];
     for (var i = 1; i < rawRings.length; i++) {
       final hole = _parseRing(rawRings[i]);
-      if (hole.isNotEmpty) holes.add(hole);
+      if (hole.isNotEmpty &&
+          (minRingSpan <= 0.0 || _ringMaxSpan(hole) >= minRingSpan)) {
+        holes.add(hole);
+      }
     }
     return GeoPolygon(outerRing: outer, holes: holes);
   }
@@ -71,7 +108,51 @@ class GeoBoundary {
         points.add(LatLng(lat.toDouble(), lon.toDouble()));
       }
     }
+    // Discard degenerate rings collapsed by PostGIS simplification so they do not render as stray dots.
+    if (!_hasAtLeastThreeDistinctPoints(points)) return const [];
     return points;
+  }
+
+  static const double _distinctCoordEpsilon = 1e-7;
+
+  static bool _hasAtLeastThreeDistinctPoints(List<LatLng> points) {
+    if (points.length < 3) return false;
+    final first = points.first;
+    LatLng? second;
+    for (var i = 1; i < points.length; i++) {
+      final p = points[i];
+      if (_samePoint(p, first)) continue;
+      if (second == null) {
+        second = p;
+      } else if (!_samePoint(p, second)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _samePoint(LatLng a, LatLng b) =>
+      (a.latitude - b.latitude).abs() <= _distinctCoordEpsilon &&
+      (a.longitude - b.longitude).abs() <= _distinctCoordEpsilon;
+
+  static double _ringMaxSpan(List<LatLng> points) {
+    if (points.isEmpty) return 0.0;
+    var minLat = points.first.latitude;
+    var maxLat = minLat;
+    var minLon = points.first.longitude;
+    var maxLon = minLon;
+    for (var i = 1; i < points.length; i++) {
+      final lat = points[i].latitude;
+      final lon = points[i].longitude;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+      if (lon < minLon) minLon = lon;
+      if (lon > maxLon) maxLon = lon;
+    }
+    final latSpan = maxLat - minLat;
+    final rawLonSpan = maxLon - minLon;
+    final lonSpan = rawLonSpan > 180.0 ? 360.0 - rawLonSpan : rawLonSpan;
+    return latSpan >= lonSpan ? latSpan : lonSpan;
   }
 }
 
@@ -82,6 +163,7 @@ class Place {
   final double lat;
   final double lon;
   final String placeId;
+  final double? bboxSpan;
 
   const Place({
     required this.name,
@@ -89,6 +171,7 @@ class Place {
     required this.lat,
     required this.lon,
     required this.placeId,
+    this.bboxSpan,
   });
 
   factory Place.fromNominatimJson(Map<String, dynamic> json) {
@@ -104,6 +187,7 @@ class Place {
       lat: _parseCoordinate(json['lat']),
       lon: _parseCoordinate(json['lon']),
       placeId: _extractOsmPlaceId(json),
+      bboxSpan: parseBoundingBoxSpan(json['boundingbox']),
     );
   }
 
@@ -118,6 +202,8 @@ class Place {
       lat: _parseCoordinate(json['lat']),
       lon: _parseCoordinate(json['lon']),
       placeId: rawPlaceId?.toString() ?? '',
+      bboxSpan: _tryParseNonNegativeDouble(json['bbox_span']) ??
+          parseBoundingBoxSpan(json['boundingbox']),
     );
   }
 
@@ -128,6 +214,7 @@ class Place {
       'lat': lat,
       'lon': lon,
       'place_id': placeId,
+      if (bboxSpan != null) 'bbox_span': bboxSpan,
     };
   }
 
@@ -141,13 +228,51 @@ class Place {
     return Place.fromJson(decoded);
   }
 
-  static double _parseCoordinate(Object? value) {
-    return switch (value) {
-      final num n => n.toDouble(),
-      final String s => double.tryParse(s) ?? 0.0,
-      _ => 0.0,
-    };
+  static double? parseBoundingBoxSpan(Object? rawBoundingBox) {
+    if (rawBoundingBox
+        case [
+          final Object? minLatRaw,
+          final Object? maxLatRaw,
+          final Object? minLonRaw,
+          final Object? maxLonRaw,
+          ...,
+        ]) {
+      final minLat = _tryParseDouble(minLatRaw);
+      final maxLat = _tryParseDouble(maxLatRaw);
+      final minLon = _tryParseDouble(minLonRaw);
+      final maxLon = _tryParseDouble(maxLonRaw);
+      if (minLat == null ||
+          maxLat == null ||
+          minLon == null ||
+          maxLon == null) {
+        return null;
+      }
+      final latSpan = (maxLat - minLat).abs();
+      final rawLonSpan = (maxLon - minLon).abs();
+      final lonSpan = rawLonSpan > 180.0 ? 360.0 - rawLonSpan : rawLonSpan;
+      return latSpan >= lonSpan ? latSpan : lonSpan;
+    }
+    return null;
   }
+
+  static double? _tryParseDouble(Object? value) {
+    final parsed = switch (value) {
+      final num n => n.toDouble(),
+      final String s => double.tryParse(s),
+      _ => null,
+    };
+    if (parsed == null || !parsed.isFinite) return null;
+    return parsed;
+  }
+
+  static double? _tryParseNonNegativeDouble(Object? value) {
+    final parsed = _tryParseDouble(value);
+    if (parsed == null || parsed < 0.0) return null;
+    return parsed;
+  }
+
+  static double _parseCoordinate(Object? value) =>
+      _tryParseDouble(value) ?? 0.0;
 
   static String _extractOsmPlaceId(Map<String, dynamic> json) {
     final osmId = json['osm_id'];
@@ -172,12 +297,14 @@ class Place {
           displayName == other.displayName &&
           lat == other.lat &&
           lon == other.lon &&
-          placeId == other.placeId;
+          placeId == other.placeId &&
+          bboxSpan == other.bboxSpan;
 
   @override
-  int get hashCode => Object.hash(name, displayName, lat, lon, placeId);
+  int get hashCode =>
+      Object.hash(name, displayName, lat, lon, placeId, bboxSpan);
 
   @override
   String toString() =>
-      'Place(name: $name, placeId: $placeId, lat: $lat, lon: $lon)';
+      'Place(name: $name, placeId: $placeId, lat: $lat, lon: $lon, bboxSpan: $bboxSpan)';
 }

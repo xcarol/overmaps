@@ -37,6 +37,7 @@ class StackedMapsModel extends ChangeNotifier {
     lat: 41.3828939,
     lon: 2.1774322,
     placeId: 'R347950',
+    bboxSpan: 0.16,
   );
 
   static const Place defaultBackPlace = Place(
@@ -45,6 +46,7 @@ class StackedMapsModel extends ChangeNotifier {
     lat: -33.8698439,
     lon: 151.2082848,
     placeId: 'R5750005',
+    bboxSpan: 0.75,
   );
 
   final PreferencesService _preferencesService;

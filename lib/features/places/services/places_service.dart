@@ -11,6 +11,8 @@ class PlacesService {
   static const Duration _requestTimeout = Duration(seconds: 12);
   static const String _userAgent =
       'Overmaps/1.0 (https://github.com/xcarol/overmaps)';
+  static const double _noSimplificationMaxSpanDegrees = 0.25;
+  static const double _defaultUnknownSpanThreshold = 0.0005;
 
   static final LinkedHashMap<String, GeoBoundary> _sharedBoundaryCache =
       LinkedHashMap<String, GeoBoundary>();
@@ -119,6 +121,7 @@ class PlacesService {
       return cached;
     }
 
+    final threshold = polygonThresholdFor(place);
     final placeDetailsUri = Uri.https(
       'nominatim.openstreetmap.org',
       '/lookup',
@@ -126,7 +129,7 @@ class PlacesService {
         'format': 'json',
         'osm_ids': osmId,
         'polygon_geojson': '1',
-        'polygon_threshold': '0.0005',
+        if (threshold != null) 'polygon_threshold': _formatThreshold(threshold),
       },
     );
 
@@ -151,7 +154,10 @@ class PlacesService {
         return const GeoBoundary.empty();
       }
 
-      final boundary = GeoBoundary.fromGeoJson(first['geojson']);
+      final boundary = GeoBoundary.fromGeoJson(
+        first['geojson'],
+        minRingSpan: (threshold ?? 0.0) * 0.5,
+      );
       _cacheBoundary(osmId, boundary);
       return boundary;
     } catch (error, stackTrace) {
@@ -162,6 +168,33 @@ class PlacesService {
       );
       rethrow;
     }
+  }
+
+  static double? polygonThresholdFor(Place place) {
+    final id = place.placeId;
+    // OSM ways and nodes contain at most 2,000 nodes by protocol specification, so never simplify them.
+    if (id.startsWith('W') || id.startsWith('N')) {
+      return null;
+    }
+    final span = place.bboxSpan;
+    if (span == null) {
+      return _defaultUnknownSpanThreshold;
+    }
+    return polygonThresholdForSpan(span);
+  }
+
+  static double? polygonThresholdForSpan(double spanDegrees) {
+    if (spanDegrees < _noSimplificationMaxSpanDegrees) {
+      return null;
+    }
+    return (spanDegrees / 8000.0).clamp(0.00005, 0.0008);
+  }
+
+  static String _formatThreshold(double threshold) {
+    final fixed = threshold.toStringAsFixed(6);
+    return fixed
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
   }
 
   void _cacheBoundary(String osmId, GeoBoundary boundary) {

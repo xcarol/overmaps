@@ -167,5 +167,58 @@ void main() {
       );
       expect(calls, 2);
     });
+
+    test('omits polygon_threshold for small monuments and scales it for countries', () async {
+      final capturedUrls = <Uri>[];
+      final client = MockClient((request) async {
+        capturedUrls.add(request.url);
+        return http.Response(
+          jsonEncode([
+            {
+              'geojson': {
+                'type': 'Polygon',
+                'coordinates': [
+                  [
+                    [2.1740, 41.4032],
+                    [2.1748, 41.4032],
+                    [2.1748, 41.4040],
+                    [2.1740, 41.4032],
+                  ],
+                ],
+              },
+            },
+          ]),
+          200,
+        );
+      });
+      final service = PlacesService(client: client);
+
+      const sagradaFamilia = Place(
+        name: 'Basílica de la Sagrada Família',
+        displayName: 'Basílica de la Sagrada Família, Barcelona',
+        lat: 41.4036,
+        lon: 2.1744,
+        placeId: 'R9194723',
+        bboxSpan: 0.0017,
+      );
+      const norway = Place(
+        name: 'Norge',
+        displayName: 'Norge',
+        lat: 64.5783,
+        lon: 17.8882,
+        placeId: 'R2978650',
+        bboxSpan: 23.2,
+      );
+
+      await service.getPlaceBoundary(sagradaFamilia);
+      await service.getPlaceBoundary(norway);
+
+      expect(capturedUrls, hasLength(2));
+      expect(
+        capturedUrls[0].queryParameters.containsKey('polygon_threshold'),
+        isFalse,
+      );
+      expect(capturedUrls[1].queryParameters['polygon_threshold'], '0.0008');
+    });
   });
 }
