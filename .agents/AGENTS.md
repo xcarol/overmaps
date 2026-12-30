@@ -46,3 +46,4 @@
 
 - `DEVELOP.md`: Environment setup, multiplatform build tools (Linux, Web, Android, iOS, macOS, Windows), Nominatim/OpenFreeMap/Firebase integrations, and the **Feature-First** architecture overview (`lib/core/` + `lib/features/map_overlay/` + `lib/features/places/`, based on `https://docs.flutter.dev/app-architecture`).
 - `STYLE_GUIDE.md`: Design system, strictly dark-mode tokens, semantic boundary colors, responsive breakpoints, spacing, radii, and map overlay UI patterns.
+- `.github/workflows/README.md`: CI/CD pipeline (GitHub Actions, Codacy, Codecov, Gitleaks), required GitHub Secrets, automated releases, and Google Play Internal Testing deployment.

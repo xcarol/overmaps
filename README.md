@@ -1,6 +1,7 @@
 # Overmaps
 
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/bebc173017684c0db197fa10ab538c39)](https://app.codacy.com/gh/xcarol/overmaps/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+[![Codecov](https://codecov.io/gh/xcarol/overmaps/graph/badge.svg)](https://codecov.io/gh/xcarol/overmaps)
 
 **Explore two locations concurrently with transparent map overlays.**
 
@@ -29,3 +30,4 @@ Overmaps stores your map state and preferences (selected locations, zoom, bearin
 
 - [DEVELOP.md](DEVELOP.md) — Architecture, multiplatform setup, CLI tools, Firebase, release signing, and troubleshooting.
 - [STYLE_GUIDE.md](STYLE_GUIDE.md) — Design system, strictly dark-mode tokens, semantic boundary colors, accessibility, and responsive layout patterns.
+- [.github/workflows/README.md](.github/workflows/README.md) — CI/CD workflows, GitHub Actions secrets, quality/security gates, and automated Google Play publishing.
