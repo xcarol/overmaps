@@ -1,7 +1,8 @@
 # Overmaps related
-/android/app/google-services.json
-/lib/firebase_options.dart
 firebase.json
+.cxx
+.kotlin
+coverage/
 temp/
 
 # Miscellaneous
@@ -49,4 +50,6 @@ app.*.map.json
 /android/app/release
 
 # Android signing keystore
-upload-keystore.jks
+*.jks
+*.keystore
+/android/key.properties

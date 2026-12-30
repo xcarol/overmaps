@@ -36,7 +36,11 @@ sudo apt install build-essential cmake ninja-build clang pkg-config libgtk-3-dev
 Overmaps requires **no API keys** for maps or place search:
 
 - **Vector Tiles:** `flutter_map` + `flutter_map_vector_tiles` render the dark OpenFreeMap style (`https://tiles.openfreemap.org/styles/fiord`) directly on Flutter's canvas across all platforms. A single `vt.Style` instance is loaded once in `StackedMapsScreen` and shared between both `OverMap` layers.
-- **Geocoding & Boundaries:** `PlacesService` queries **Nominatim** (`/search` and `/lookup`) with `polygon_geojson=1` and `polygon_threshold=0.0005`.
+- **Geocoding & Boundaries:** `PlacesService` queries **Nominatim** (`/search` and `/lookup`) with `polygon_geojson=1` and an adaptive `polygon_threshold` computed from the place's geographic extent (`bboxSpan`):
+  - OSM ways (`W`) and nodes (`N`) are never simplified (`polygon_threshold` omitted).
+  - Places with `bboxSpan < 0.25°` omit `polygon_threshold` to preserve full boundary detail.
+  - Larger relations scale linearly via `(bboxSpan / 8000.0).clamp(0.00005, 0.0008)`.
+  - If `bboxSpan` is unavailable, a fallback threshold of `0.0005` is used.
   - Queries are debounced (`450 ms`) and stale responses are discarded.
   - Boundaries are cached in an in-memory LRU cache (50 entries) to minimize repeated requests.
   - Native platforms (`!kIsWeb`) send the required `User-Agent` header (`Overmaps/1.0 (https://github.com/xcarol/overmaps)`); Web omits it because browsers restrict overriding `User-Agent` on `fetch`.
@@ -59,7 +63,7 @@ firebase login
 flutterfire configure
 ```
 
-Select project `overmap-1503847389383` and the configured platforms (`android`, `web`, `windows`). This generates `google-services.json` and `lib/firebase_options.dart`.
+Select project `overmap-1503847389383` and the configured platforms (`android`, `web`, `windows`). This generates `android/app/google-services.json` and `lib/firebase_options.dart`, which are versioned in Git (while `firebase.json` remains ignored).
 
 - **Safe Multiplatform Startup:** `lib/main.dart` catches `UnsupportedError` when launching on platforms without Firebase options (Linux, macOS, iOS) so the app boots normally everywhere.
 - **Crashlytics:** Enabled only on `!kIsWeb && Firebase.apps.isNotEmpty && (android || iOS)` with `setCrashlyticsCollectionEnabled(!kDebugMode)`. Transient network errors are routed through `ErrorService.log(...)` and are not reported as fatal crashes.
@@ -155,7 +159,29 @@ dart analyze
 flutter test
 ```
 
+## CI/CD & Quality Gates
+
+Overmaps uses **GitHub Actions**, **Codacy**, **Codecov**, and **Gitleaks**:
+
+- **`test-coverage.yml`**: Runs `dart analyze` and `flutter test --coverage` on pull requests and pushes to `master`, uploading `coverage/lcov.info` to Codecov.
+- **`secret-scan.yml`**: Runs Gitleaks over the full Git history using `.gitleaks.toml` (allowlisting only the public Firebase client config files `lib/firebase_options.dart` and `android/app/google-services.json`).
+- **`create-release.yml` & `android-build-publish.yml`**: Automatically create a GitHub Release and publish a signed `.aab` to Google Play Internal Testing when a `release/<version>` PR is merged into `master`.
+- **Codacy (`.codacy.yml`)**: Static analysis excluding auto-generated localization and Flutter platform registrant files.
+
+See [`.github/workflows/README.md`](.github/workflows/README.md) for the complete guide to GitHub Actions secrets, service account configuration, and troubleshooting.
+
 ## Application Signing and Publishing (Android)
+
+### Automated Release Pipeline (Recommended)
+
+1. Increment the version and build number in `pubspec.yaml` (`version: 1.0.0+X`).
+2. Create a branch named `release/<version>` and open a Pull Request to `master`.
+3. Once CI checks pass, merge the PR into `master`.
+4. GitHub Actions automatically creates the GitHub Release, builds the signed `.aab`, uploads the `app-release-aab` artifact, and deploys it to the **Internal Testing** track on Google Play Console.
+
+Full setup instructions and required GitHub Secrets are documented in [`.github/workflows/README.md`](.github/workflows/README.md).
+
+### Manual Local Build & Upload
 
 Create `android/key.properties` (never commit this file):
 
@@ -165,8 +191,6 @@ keyPassword=<stored in Bitwarden under "Android signing">
 keyAlias=upload
 storeFile=/home/xcarol/workspace/overmaps/upload-keystore.jks
 ```
-
-### Publishing an Internal Test Version
 
 1. Increment the build number in `pubspec.yaml` (`version: 1.0.0+X`).
 2. Build the release bundle:

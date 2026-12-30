@@ -1,0 +1,11 @@
+title = "Overmaps Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow public Firebase client configuration files"
+paths = [
+  '''(^|/)lib/firebase_options\.dart$''',
+  '''(^|/)android/app/google-services\.json$''',
+]

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "309404765353",
+    "project_id": "overmap-1503847389383",
+    "storage_bucket": "overmap-1503847389383.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:309404765353:android:9c6a862758b5ee5314edb8",
+        "android_client_info": {
+          "package_name": "com.xicra.overmaps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy3LfcYEWsBbtsmLwXfA5nmW3bBqTY7K4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
