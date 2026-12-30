@@ -10,11 +10,10 @@ import 'package:overmaps/core/services/preferences_service.dart';
 import 'package:overmaps/core/theme/app_theme.dart';
 import 'package:overmaps/core/theme/theme_service.dart';
 import 'package:overmaps/core/utils/snack_bar.dart';
+import 'package:overmaps/features/map_overlay/models/stacked_maps_model.dart';
+import 'package:overmaps/features/map_overlay/screens/home_screen.dart';
 import 'package:overmaps/firebase_options.dart';
 import 'package:overmaps/l10n/app_localizations.dart';
-import 'package:overmaps/models/app_model.dart';
-import 'package:overmaps/models/stacked_maps_model.dart';
-import 'package:overmaps/screens/home.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -83,8 +82,7 @@ class _MyAppState extends State<MyApp> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<ThemeService>.value(value: _themeService),
-        ChangeNotifierProvider(create: (_) => AppModel()),
-        ChangeNotifierProvider(create: (_) => StackedMapsModel()),
+        ChangeNotifierProvider(create: (_) => StackedMapsModel()..init()),
       ],
       child: Consumer<ThemeService>(
         builder: (context, themeService, _) {
@@ -107,7 +105,7 @@ class _MyAppState extends State<MyApp> {
             theme: darkTheme,
             darkTheme: darkTheme,
             title: 'Overmaps',
-            home: const Home(),
+            home: const HomeScreen(),
           );
         },
       ),
