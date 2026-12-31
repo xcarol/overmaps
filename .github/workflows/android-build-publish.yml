@@ -17,10 +17,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        uses: actions/checkout@v7
 
       - name: Set up Java JDK
-        uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -57,16 +57,25 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Upload AAB Artifact
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@v7
         with:
           name: app-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
 
+      - name: Decode Play Store service account key
+        env:
+          PLAY_SA_B64: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          printf '%s' "$PLAY_SA_B64" | base64 --decode > "$RUNNER_TEMP/play-service-account.json"
+
       - name: Deploy to Google Play Internal Testing
-        uses: KevinRohn/github-action-upload-play-store@6873dc0ee309da07eb07576557423eb499ad1cea # v1.0.2
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
-          service_account_json: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
-          package_name: com.xicra.overmaps
-          aab_file_path: build/app/outputs/bundle/release/app-release.aab
+          serviceAccountJson: ${{ runner.temp }}/play-service-account.json
+          packageName: com.xicra.overmaps
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: internal
-          release_status: completed
+          status: completed
+      - name: Clean up Play Store service account key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play-service-account.json"
