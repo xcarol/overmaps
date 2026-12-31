@@ -165,7 +165,7 @@ Overmaps uses **GitHub Actions**, **Codacy**, **Codecov**, and **Gitleaks**:
 
 - **`test-coverage.yml`**: Runs `dart analyze` and `flutter test --coverage` on pull requests and pushes to `master`, uploading `coverage/lcov.info` to Codecov.
 - **`secret-scan.yml`**: Runs Gitleaks over the full Git history using `.gitleaks.toml` (allowlisting only the public Firebase client config files `lib/firebase_options.dart` and `android/app/google-services.json`).
-- **`create-release.yml` & `android-build-publish.yml`**: Automatically create a GitHub Release and publish a signed `.aab` to Google Play Internal Testing when a `release/<version>` PR is merged into `master`.
+- **`create-release.yml`, `android-build-publish.yml` & `web-build-publish.yml`**: Automatically create a GitHub Release, publish a signed `.aab` to Google Play Internal Testing, and deploy the Flutter Web build to `overmaps.xicra.com` via FTP when a `release/<version>` PR is merged into `master`.
 - **Codacy (`.codacy.yml`)**: Static analysis excluding auto-generated localization and Flutter platform registrant files.
 
 See [`.github/workflows/README.md`](.github/workflows/README.md) for the complete guide to GitHub Actions secrets, service account configuration, and troubleshooting.
