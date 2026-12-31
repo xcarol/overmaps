@@ -1,6 +1,6 @@
-# CI/CD & Android Deployment Guide for Overmaps
+# CI/CD & Deployment Guide for Overmaps
 
-This guide describes the automated continuous integration, security scanning, release creation, and Android deployment pipeline for **Overmaps** (`com.xicra.overmaps`) using **GitHub Actions**, **Codacy**, **Codecov**, and **Gitleaks**.
+This guide describes the automated continuous integration, security scanning, release creation, Android deployment, and Web deployment pipeline for **Overmaps** (`com.xicra.overmaps` / `https://overmaps.xicra.com`) using **GitHub Actions**, **Codacy**, **Codecov**, and **Gitleaks**.
 
 ---
 
@@ -16,6 +16,7 @@ This guide describes the automated continuous integration, security scanning, re
    - [Google Play Service Account JSON](#b-google-play-service-account-json)
    - [Codecov Upload Token](#c-codecov-upload-token)
    - [Automatic GITHUB_TOKEN Permissions](#d-automatic-github_token-permissions)
+   - [Web Hosting FTP Credentials (`overmaps.xicra.com`)](#e-web-hosting-ftp-credentials-overmapsxicracom)
 7. [Executing a Release](#executing-a-release)
 8. [Troubleshooting & Common Pitfalls](#troubleshooting--common-pitfalls)
 
@@ -31,7 +32,8 @@ Pull Request / Push to master
 
 Merge PR from release/<version> into master
  └── create-release.yml          ──► Creates GitHub Release <version> with auto notes
-       └── android-build-publish.yml ──► Builds signed AAB + uploads artifact + deploys to Google Play (internal)
+       ├── android-build-publish.yml ──► Builds signed AAB + uploads artifact + deploys to Google Play (internal)
+       └── web-build-publish.yml     ──► Builds Flutter Web release + deploys to overmaps.xicra.com via FTP
 ```
 
 All GitHub Actions in `.github/workflows/` are pinned to immutable 40-character commit SHAs followed by their version comment (`uses: owner/action@<sha> # vX`) for supply-chain security.
@@ -87,6 +89,19 @@ All GitHub Actions in `.github/workflows/` are pinned to immutable 40-character 
 
 Overmaps requires no API keys for maps or search, so the workflow does not need any additional runtime configuration secret files.
 
+### 5. `web-build-publish.yml` — Web Release Build & Publish
+
+- **Triggers:**
+  - `workflow_run` when `"Create Release"` completes with `conclusion == 'success'`.
+  - `workflow_dispatch` for manual runs from the **Actions** tab.
+- **Permissions:** `contents: read`.
+- **Steps:**
+  1. Checks out the repository.
+  2. Sets up Flutter (`stable`, with caching enabled).
+  3. Runs `flutter pub get`.
+  4. Runs `flutter build web --release --base-href /`.
+  5. Syncs `./build/web/` to `overmaps.xicra.com` using `SamKirkland/FTP-Deploy-Action` (`ftps` by default, tracking changes with `.ftp-deploy-sync-state.json` without wiping unrelated server files).
+
 ---
 
 ## Firebase Configuration & Security
@@ -126,10 +141,15 @@ Navigate to **GitHub Repository > Settings > Secrets and variables > Actions > R
 | `ANDROID_KEY_ALIAS` | Text | `android-build-publish.yml` | `keyAlias` stored in Bitwarden (*"Android signing"*, e.g. `upload`) |
 | `ANDROID_KEY_PASSWORD` | Text | `android-build-publish.yml` | `keyPassword` stored in Bitwarden (*"Android signing"*) |
 | `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Base64 text | `android-build-publish.yml` | Base64 encoding of the Google Play deployer Service Account `.json` key |
+| `FTP_SERVER` | Secret | `web-build-publish.yml` | FTP/FTPS hostname for `overmaps.xicra.com` (from your hosting provider) |
+| `FTP_USERNAME` | Secret | `web-build-publish.yml` | FTP account username |
+| `FTP_PASSWORD` | Secret | `web-build-publish.yml` | FTP account password |
+| `FTP_SERVER_DIR` | Variable *(optional)* | `web-build-publish.yml` | Remote target directory ending in `/` (default: `/`, e.g. `/public_html/`) |
+| `FTP_PROTOCOL` | Variable *(optional)* | `web-build-publish.yml` | Transfer protocol: `ftps` (default), `ftps-legacy`, or `ftp` |
 | `CODECOV_TOKEN` | Text | `test-coverage.yml` | Repository Upload Token from `https://app.codecov.io/gh/xcarol/overmaps` |
 | `GITHUB_TOKEN` | Automatic | `create-release.yml` | Provided automatically by GitHub Actions (do not create manually) |
 
-No repository variables are currently required.
+No repository variables are mandatory; `FTP_SERVER_DIR` and `FTP_PROTOCOL` are optional overrides under the **Variables** tab.
 
 ---
 
@@ -205,6 +225,17 @@ If you already have a Service Account configured in your Google Play Developer a
   - Select **Read and write permissions** (or keep **Read repository contents and packages permissions** since `create-release.yml` explicitly declares `permissions: contents: write`).
   - Ensure **Allow GitHub Actions to create and approve pull requests** is set as desired.
 
+### E. Web Hosting FTP Credentials (`overmaps.xicra.com`)
+
+1. From your hosting control panel, collect the FTP credentials for `overmaps.xicra.com` and add them as **Repository secrets** (*Settings > Secrets and variables > Actions > Secrets*):
+   - **`FTP_SERVER`**: FTP hostname (e.g. `ftp.xicra.com` or server hostname).
+   - **`FTP_USERNAME`**: FTP username scoped to `overmaps.xicra.com`.
+   - **`FTP_PASSWORD`**: FTP password.
+2. *(Optional)* Under the **Variables** tab (*Settings > Secrets and variables > Actions > Variables*):
+   - **`FTP_SERVER_DIR`**: Remote directory where `index.html` lives, **must end with `/`** (defaults to `/` if unset; set e.g. `/public_html/` or `/overmaps.xicra.com/` if the FTP user starts above the web root).
+   - **`FTP_PROTOCOL`**: Defaults to `ftps` (explicit TLS). If your hosting server rejects TLS or uses implicit TLS, set `ftp` or `ftps-legacy`.
+3. In Google Cloud Console > **APIs & Services > Credentials**, ensure the **Web** Firebase API key (`...cFGc`) allows HTTP referrer `https://overmaps.xicra.com/*` if you restrict it by referrer.
+
 ---
 
 ## Executing a Release
@@ -217,12 +248,15 @@ If you already have a Service Account configured in your Google Play Developer a
 4. Wait for **Tests & Coverage**, **Secret Scan**, and **Codacy** checks to pass.
 5. Merge the Pull Request into `master`.
 6. `create-release.yml` automatically creates the GitHub Release `<version>` with generated release notes.
-7. `android-build-publish.yml` triggers automatically after `Create Release` succeeds, builds the signed `.aab`, saves the `app-release-aab` artifact, and publishes it to the **Internal Testing** track on Google Play Console.
+7. `android-build-publish.yml` and `web-build-publish.yml` trigger automatically in parallel after `Create Release` succeeds:
+   - Android builds the signed `.aab`, saves the `app-release-aab` artifact, and publishes it to the **Internal Testing** track on Google Play Console.
+   - Web builds `flutter build web --release --base-href /` and syncs `./build/web/` to `overmaps.xicra.com` via FTP.
 
 ### Manual Flow (`workflow_dispatch`)
 
-1. Go to **GitHub Repository > Actions > Android Release Build & Publish**.
-2. Click **Run workflow**, select `master`, and confirm.
+1. Go to **GitHub Repository > Actions**.
+2. Select **Android Release Build & Publish** or **Web Release Build & Publish**.
+3. Click **Run workflow**, select `master`, and confirm.
 
 ---
 
