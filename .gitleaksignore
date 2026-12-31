@@ -1,0 +1,2 @@
+# Historical removed Google Maps API key from initial commit (ensure revoked/deleted in GCP)
+e47d4704c6a994b843a8b3e4a56b9575ddd16961:android/secrets.properties:gcp-api-key:1
