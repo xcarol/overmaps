@@ -9,7 +9,7 @@ on:
 
 jobs:
   deploy-web:
-    name: Build & Deploy Web (FTP)
+    name: Build & Deploy Web (FTPS)
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -31,12 +31,49 @@ jobs:
       - name: Build Web
         run: flutter build web --release --base-href /
 
-      - name: Deploy to overmaps.xicra.com via FTP
-        uses: SamKirkland/FTP-Deploy-Action@a51268f67f6605236975928ae28b0f7e9971d50a # v4.3.6
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./build/web/
-          server-dir: ${{ vars.FTP_SERVER_DIR || '/' }}
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lftp
+
+      - name: Deploy to overmaps.xicra.com via FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || '/' }}
+        run: |
+          case "$FTP_PROTOCOL" in
+            ftps)
+              SCHEME="ftp"
+              SSL_OPTS="set ftp:ssl-auth TLS; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:ssl-protect-list true; set ssl:verify-certificate true;"
+              ;;
+            ftps-legacy)
+              SCHEME="ftps"
+              SSL_OPTS="set ftp:ssl-auth TLS; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:ssl-protect-list true; set ssl:verify-certificate true;"
+              ;;
+            ftp)
+              SCHEME="ftp"
+              SSL_OPTS="set ftp:ssl-allow false;"
+              ;;
+            *)
+              echo "Unsupported FTP_PROTOCOL: $FTP_PROTOCOL" >&2
+              exit 1
+              ;;
+          esac
+
+          lftp --env-password -u "$FTP_USERNAME" "${SCHEME}://${FTP_SERVER}" -e "
+            set cmd:fail-exit yes;
+            set ftp:passive-mode true;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 5;
+            set net:timeout 30;
+            ${SSL_OPTS}
+            mirror --reverse --delete \
+              --exclude-glob .htaccess \
+              --exclude-glob .well-known/ \
+              --exclude-glob cgi-bin/ \
+              --exclude-glob .user.ini \
+              --exclude-glob .ftp-deploy-sync-state.json \
+              ./build/web/ '${FTP_SERVER_DIR}';
+            bye
+          "

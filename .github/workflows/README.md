@@ -100,7 +100,7 @@ Overmaps requires no API keys for maps or search, so the workflow does not need 
   2. Sets up Flutter (`stable`, with caching enabled).
   3. Runs `flutter pub get`.
   4. Runs `flutter build web --release --base-href /`.
-  5. Syncs `./build/web/` to `overmaps.xicra.com` using `SamKirkland/FTP-Deploy-Action` (`ftps` by default, tracking changes with `.ftp-deploy-sync-state.json` without wiping unrelated server files).
+  5. Installs `lftp` and syncs `./build/web/` to `overmaps.xicra.com` over explicit FTPS (verifying the server TLS certificate, preserving `.htaccess`, `.well-known/`, `cgi-bin/`, and `.user.ini`).
 
 ---
 
