@@ -128,7 +128,7 @@ Clear both cleanly with `./flutter_tool.sh -w`.
 
 All image assets live in `assets/` at the repository root and are declared in `pubspec.yaml`.
 
-The launcher icon source is `assets/logo-icon.png` with dark adaptive background `#1E1E1E` (`flutter_launcher_icons`). After replacing the icon, regenerate platform icons with:
+The launcher icon source is `assets/logo-icon.png` with white adaptive background `#FFFFFF` (`flutter_launcher_icons`, Android and Web). After replacing the icon, regenerate platform icons with:
 
 ```bash
 ./flutter_tool.sh -a
