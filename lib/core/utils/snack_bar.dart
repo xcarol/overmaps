@@ -27,7 +27,8 @@ class SnackMessage {
           builder: (innerContext) {
             final theme = Theme.of(innerContext);
             final colorScheme = theme.colorScheme;
-            final okLabel = MaterialLocalizations.of(innerContext).okButtonLabel;
+            final okLabel =
+                MaterialLocalizations.of(innerContext).okButtonLabel;
             return Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [

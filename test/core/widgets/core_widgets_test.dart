@@ -20,7 +20,8 @@ void main() {
   }
 
   group('AppEmptyState', () {
-    testWidgets('renders title, message, icon and handles action tap', (tester) async {
+    testWidgets('renders title, message, icon and handles action tap',
+        (tester) async {
       var tapped = false;
 
       await tester.pumpWidget(
@@ -44,7 +45,8 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('does not overflow on narrow viewport at 2.0x text scale', (tester) async {
+    testWidgets('does not overflow on narrow viewport at 2.0x text scale',
+        (tester) async {
       tester.view.physicalSize = const Size(360, 320);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -65,7 +67,8 @@ void main() {
   });
 
   group('AppErrorView', () {
-    testWidgets('renders error details and invokes onRetry callback', (tester) async {
+    testWidgets('renders error details and invokes onRetry callback',
+        (tester) async {
       var retried = false;
 
       await tester.pumpWidget(

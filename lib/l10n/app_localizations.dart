@@ -183,6 +183,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© OpenStreetMap · OpenFreeMap'**
   String get osmAttribution;
+
+  /// No description provided for @mapStyleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Map style'**
+  String get mapStyleTooltip;
+
+  /// No description provided for @mapLayersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Map layers'**
+  String get mapLayersTooltip;
+
+  /// No description provided for @mapStyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map style'**
+  String get mapStyleTitle;
+
+  /// No description provided for @mapLayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible layers'**
+  String get mapLayersTitle;
+
+  /// No description provided for @styleDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get styleDark;
+
+  /// No description provided for @styleFiord.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiord'**
+  String get styleFiord;
+
+  /// No description provided for @stylePositron.
+  ///
+  /// In en, this message translates to:
+  /// **'Positron'**
+  String get stylePositron;
+
+  /// No description provided for @styleBright.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get styleBright;
+
+  /// No description provided for @styleLiberty.
+  ///
+  /// In en, this message translates to:
+  /// **'Liberty'**
+  String get styleLiberty;
+
+  /// No description provided for @layerStreetNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Street names'**
+  String get layerStreetNames;
+
+  /// No description provided for @layerPlaceNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Place names'**
+  String get layerPlaceNames;
+
+  /// No description provided for @layerWaterNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Water names'**
+  String get layerWaterNames;
+
+  /// No description provided for @layerPois.
+  ///
+  /// In en, this message translates to:
+  /// **'Points of interest'**
+  String get layerPois;
+
+  /// No description provided for @layerBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Buildings'**
+  String get layerBuildings;
+
+  /// No description provided for @layerBoundaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Boundaries'**
+  String get layerBoundaries;
+
+  /// No description provided for @layerLandcover.
+  ///
+  /// In en, this message translates to:
+  /// **'Land cover'**
+  String get layerLandcover;
+
+  /// No description provided for @layerLanduse.
+  ///
+  /// In en, this message translates to:
+  /// **'Land use'**
+  String get layerLanduse;
+
+  /// No description provided for @layerParks.
+  ///
+  /// In en, this message translates to:
+  /// **'Parks and nature areas'**
+  String get layerParks;
+
+  /// No description provided for @layerWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water bodies'**
+  String get layerWater;
 }
 
 class _AppLocalizationsDelegate

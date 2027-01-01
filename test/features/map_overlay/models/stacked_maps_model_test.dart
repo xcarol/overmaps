@@ -101,7 +101,8 @@ void main() {
       expect(model.frontColorRole, MapColorRole.mapOne);
     });
 
-    test('swaps places, bearings, color roles, and cameras when crossing 0.5', () {
+    test('swaps places, bearings, color roles, and cameras when crossing 0.5',
+        () {
       final initialFront = model.frontPlace;
       final initialBack = model.backPlace;
       model.updateActiveMapBearingFromGesture(25.0);

@@ -75,9 +75,8 @@ class BearingSlider extends StatelessWidget {
           tooltip: loc.resetBearingTooltip,
           icon: Icon(
             Icons.explore_outlined,
-            color: isRotated
-                ? colorScheme.primary
-                : colorScheme.onSurfaceVariant,
+            color:
+                isRotated ? colorScheme.primary : colorScheme.onSurfaceVariant,
           ),
           onPressed: isRotated ? onReset : null,
         ),

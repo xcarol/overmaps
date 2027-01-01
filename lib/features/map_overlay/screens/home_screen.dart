@@ -9,6 +9,7 @@ import 'package:overmaps/features/map_overlay/models/map_camera_state.dart';
 import 'package:overmaps/features/map_overlay/models/stacked_maps_model.dart';
 import 'package:overmaps/features/map_overlay/screens/stacked_maps_screen.dart';
 import 'package:overmaps/features/map_overlay/widgets/bearing_slider.dart';
+import 'package:overmaps/features/map_overlay/widgets/map_appearance_menus.dart';
 import 'package:overmaps/features/map_overlay/widgets/opacity_slider.dart';
 import 'package:overmaps/features/places/models/place.dart';
 import 'package:overmaps/features/places/screens/search_place_screen.dart';
@@ -130,6 +131,10 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Overmaps'),
+        actions: const [
+          MapStyleMenuButton(),
+          MapLayersMenuButton(),
+        ],
       ),
       body: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),

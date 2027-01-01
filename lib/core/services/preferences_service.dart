@@ -41,5 +41,9 @@ class PreferencesService {
   Future<bool> setString(String key, String value) =>
       prefs.setString(key, value);
 
+  List<String>? getStringList(String key) => prefs.getStringList(key);
+  Future<bool> setStringList(String key, List<String> value) =>
+      prefs.setStringList(key, value);
+
   Future<bool> remove(String key) => prefs.remove(key);
 }
