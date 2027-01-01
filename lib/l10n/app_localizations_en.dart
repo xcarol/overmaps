@@ -53,4 +53,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get osmAttribution => '© OpenStreetMap · OpenFreeMap';
+
+  @override
+  String get mapStyleTooltip => 'Map style';
+
+  @override
+  String get mapLayersTooltip => 'Map layers';
+
+  @override
+  String get mapStyleTitle => 'Map style';
+
+  @override
+  String get mapLayersTitle => 'Visible layers';
+
+  @override
+  String get styleDark => 'Dark';
+
+  @override
+  String get styleFiord => 'Fiord';
+
+  @override
+  String get stylePositron => 'Positron';
+
+  @override
+  String get styleBright => 'Bright';
+
+  @override
+  String get styleLiberty => 'Liberty';
+
+  @override
+  String get layerStreetNames => 'Street names';
+
+  @override
+  String get layerPlaceNames => 'Place names';
+
+  @override
+  String get layerWaterNames => 'Water names';
+
+  @override
+  String get layerPois => 'Points of interest';
+
+  @override
+  String get layerBuildings => 'Buildings';
+
+  @override
+  String get layerBoundaries => 'Boundaries';
+
+  @override
+  String get layerLandcover => 'Land cover';
+
+  @override
+  String get layerLanduse => 'Land use';
+
+  @override
+  String get layerParks => 'Parks and nature areas';
+
+  @override
+  String get layerWater => 'Water bodies';
 }

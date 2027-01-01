@@ -53,4 +53,61 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get osmAttribution => '© OpenStreetMap · OpenFreeMap';
+
+  @override
+  String get mapStyleTooltip => 'Estil del mapa';
+
+  @override
+  String get mapLayersTooltip => 'Capes del mapa';
+
+  @override
+  String get mapStyleTitle => 'Estil del mapa';
+
+  @override
+  String get mapLayersTitle => 'Capes visibles';
+
+  @override
+  String get styleDark => 'Fosc';
+
+  @override
+  String get styleFiord => 'Fiord';
+
+  @override
+  String get stylePositron => 'Positron';
+
+  @override
+  String get styleBright => 'Bright';
+
+  @override
+  String get styleLiberty => 'Liberty';
+
+  @override
+  String get layerStreetNames => 'Noms de carrers';
+
+  @override
+  String get layerPlaceNames => 'Toponímia i poblacions';
+
+  @override
+  String get layerWaterNames => 'Noms d\'aigua';
+
+  @override
+  String get layerPois => 'Punts d\'interès';
+
+  @override
+  String get layerBuildings => 'Edificis';
+
+  @override
+  String get layerBoundaries => 'Fronteres';
+
+  @override
+  String get layerLandcover => 'Coberta natural';
+
+  @override
+  String get layerLanduse => 'Ús del sòl';
+
+  @override
+  String get layerParks => 'Parcs i espais naturals';
+
+  @override
+  String get layerWater => 'Masses d\'aigua';
 }

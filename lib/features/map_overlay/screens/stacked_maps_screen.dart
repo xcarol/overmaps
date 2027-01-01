@@ -7,6 +7,7 @@ import 'package:overmaps/core/theme/app_radius.dart';
 import 'package:overmaps/core/theme/app_spacing.dart';
 import 'package:overmaps/core/theme/custom_colors.dart';
 import 'package:overmaps/features/map_overlay/models/map_camera_state.dart';
+import 'package:overmaps/features/map_overlay/models/map_style_config.dart';
 import 'package:overmaps/features/map_overlay/models/stacked_maps_model.dart';
 import 'package:overmaps/features/map_overlay/widgets/osm_attribution_badge.dart';
 import 'package:overmaps/features/map_overlay/widgets/over_map.dart';
@@ -22,13 +23,19 @@ class StackedMapsScreen extends StatefulWidget {
 }
 
 class _StackedMapsScreenState extends State<StackedMapsScreen> {
+  StackedMapsModel? _model;
   vt.Style? _vectorStyle;
+  MapStyleOption? _loadedStyleOption;
+  vt.Style? _filteredThemeSourceStyle;
+  String? _filteredThemeKey;
+  vt.Theme? _filteredTheme;
+  MapStyleOption? _requestedStyleOption;
+  int _styleRequestId = 0;
   bool _hasStyleError = false;
 
   @override
   void initState() {
     super.initState();
-    _loadVectorStyle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -41,36 +48,108 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
     });
   }
 
-  Future<void> _loadVectorStyle() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final model = Provider.of<StackedMapsModel>(context, listen: false);
+    if (_model != model) {
+      _model?.removeListener(_onModelChanged);
+      _model = model;
+      model.addListener(_onModelChanged);
+      _onModelChanged();
+    }
+  }
+
+  void _onModelChanged() {
+    final desired = _model?.mapStyle;
+    if (desired == null || desired == _requestedStyleOption) return;
+    _loadVectorStyle(desired);
+  }
+
+  Future<void> _loadVectorStyle(MapStyleOption option) async {
+    _requestedStyleOption = option;
+    final requestId = ++_styleRequestId;
     try {
-      final style = await const vt.StyleReader(
-        uri: OverMap.defaultStyleUrl,
+      final style = await vt.StyleReader(
+        uri: option.styleUrl,
       ).read();
-      if (!mounted) {
+      if (!mounted || requestId != _styleRequestId) {
         style.dispose();
         return;
       }
+      final previousStyle = _vectorStyle;
       setState(() {
         _vectorStyle = style;
+        _loadedStyleOption = option;
+        _filteredThemeSourceStyle = null;
+        _filteredThemeKey = null;
+        _filteredTheme = null;
         _hasStyleError = false;
       });
+      if (previousStyle != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          previousStyle.dispose();
+        });
+      }
     } catch (error, stackTrace) {
       ErrorService.log(
         error,
         stackTrace: stackTrace,
         userMessage: 'Failed to load vector map style',
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _styleRequestId) return;
       setState(() {
         _hasStyleError = true;
       });
     }
   }
 
+  vt.Theme? _resolveTheme(
+    vt.Style? style,
+    MapStyleOption? styleOption,
+    Set<MapLayerOption> hiddenLayers,
+  ) {
+    if (style == null) return null;
+    final styleId = styleOption?.id ?? 'unknown';
+    final hiddenKey = (hiddenLayers.map((e) => e.id).toList()..sort()).join(',');
+    final cacheKey = '$styleId|$hiddenKey';
+    if (_filteredTheme != null &&
+        _filteredThemeSourceStyle == style &&
+        _filteredThemeKey == cacheKey) {
+      return _filteredTheme;
+    }
+
+    final hiddenSourceLayers = <String>{
+      for (final option in hiddenLayers) ...option.sourceLayers,
+    };
+    final filteredLayers = hiddenSourceLayers.isEmpty
+        ? style.theme.layers
+        : style.theme.layers
+            .where((layer) => !hiddenSourceLayers.contains(layer.sourceLayer))
+            .toList(growable: false);
+
+    // Scope the theme id to the selected style so styles sharing the same
+    // OpenFreeMap source metadata do not collide in VectorTileLayer's cache.
+    final resolved = vt.Theme(
+      id: 'style:$styleId|${style.theme.id}${hiddenKey.isEmpty ? '' : '|hidden:$hiddenKey'}',
+      layers: filteredLayers,
+      light: style.theme.light,
+    );
+
+    _filteredThemeSourceStyle = style;
+    _filteredThemeKey = cacheKey;
+    _filteredTheme = resolved;
+    return resolved;
+  }
+
   @override
   void dispose() {
+    _model?.removeListener(_onModelChanged);
+    _model = null;
     final style = _vectorStyle;
     _vectorStyle = null;
+    _filteredTheme = null;
+    _filteredThemeSourceStyle = null;
     super.dispose();
     // Dispose after child VectorTileLayer widgets finish unmounting.
     if (style != null) {
@@ -137,7 +216,9 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
                     Icons.refresh,
                     color: colorScheme.primary,
                   ),
-                  onPressed: _loadVectorStyle,
+                  onPressed: () => _loadVectorStyle(
+                    _requestedStyleOption ?? MapStyleOption.dark,
+                  ),
                 ),
               ],
             ),
@@ -157,6 +238,11 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
             _resolveBoundaryColor(customColors, model.frontColorRole);
         final backColor =
             _resolveBoundaryColor(customColors, model.backColorRole);
+        final activeTheme = _resolveTheme(
+          _vectorStyle,
+          _loadedStyleOption,
+          model.hiddenLayers,
+        );
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -186,6 +272,7 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
                         markerPoint:
                             GeoPoint(model.backPlace.lat, model.backPlace.lon),
                         vectorStyle: _vectorStyle,
+                        vectorTheme: activeTheme,
                         minZoom: StackedMapsModel.minZoom,
                         maxZoom: StackedMapsModel.maxZoom,
                         interactive: false,
@@ -209,6 +296,7 @@ class _StackedMapsScreenState extends State<StackedMapsScreen> {
                           model.frontPlace.lon,
                         ),
                         vectorStyle: _vectorStyle,
+                        vectorTheme: activeTheme,
                         minZoom: StackedMapsModel.minZoom,
                         maxZoom: StackedMapsModel.maxZoom,
                         interactive: true,

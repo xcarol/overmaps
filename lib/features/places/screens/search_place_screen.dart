@@ -163,9 +163,8 @@ class _SearchPlaceScreenState extends State<SearchPlaceScreen> {
                               minWidth: AppSpacing.xxxl,
                               minHeight: AppSpacing.xxxl,
                             ),
-                            tooltip:
-                                MaterialLocalizations.of(context)
-                                    .closeButtonTooltip,
+                            tooltip: MaterialLocalizations.of(context)
+                                .closeButtonTooltip,
                             icon: const Icon(Icons.clear),
                             onPressed: _clearQuery,
                           )

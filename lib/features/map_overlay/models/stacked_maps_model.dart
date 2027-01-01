@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:overmaps/core/services/error_service.dart';
 import 'package:overmaps/core/services/preferences_service.dart';
 import 'package:overmaps/features/map_overlay/models/map_camera_state.dart';
+import 'package:overmaps/features/map_overlay/models/map_style_config.dart';
 import 'package:overmaps/features/places/models/place.dart';
 import 'package:overmaps/features/places/services/places_service.dart';
 
@@ -17,6 +18,8 @@ class _PrefKeys {
   static const String frontPlace = 'frontPlace';
   static const String backPlace = 'backPlace';
   static const String frontColorRole = 'frontColorRole';
+  static const String mapStyle = 'mapStyle';
+  static const String hiddenMapLayers = 'hiddenMapLayers';
 }
 
 class StackedMapsModel extends ChangeNotifier {
@@ -69,6 +72,10 @@ class StackedMapsModel extends ChangeNotifier {
   double _opacity = initialOpacity;
   bool _showTools = false;
   MapColorRole _frontColorRole = MapColorRole.mapOne;
+  MapStyleOption _mapStyle = MapStyleOption.dark;
+  Set<MapLayerOption> _hiddenLayers = Set.of(
+    MapLayerOption.defaultHiddenLayers,
+  );
 
   MapCameraState _frontCamera = const MapCameraState(
     center: GeoPoint(41.3828939, 2.1774322),
@@ -108,6 +115,9 @@ class StackedMapsModel extends ChangeNotifier {
   bool get showTools => _showTools;
   MapColorRole get frontColorRole => _frontColorRole;
   MapColorRole get backColorRole => _frontColorRole.opposite;
+  MapStyleOption get mapStyle => _mapStyle;
+  Set<MapLayerOption> get hiddenLayers => Set.unmodifiable(_hiddenLayers);
+  bool isLayerVisible(MapLayerOption layer) => !_hiddenLayers.contains(layer);
 
   MapCameraState get frontCamera => _frontCamera;
   MapCameraState get backCamera => _backCamera;
@@ -162,6 +172,13 @@ class StackedMapsModel extends ChangeNotifier {
           roleIndex < MapColorRole.values.length) {
         _frontColorRole = MapColorRole.values[roleIndex];
       }
+
+      _mapStyle = MapStyleOption.fromId(
+        _preferencesService.getString(_PrefKeys.mapStyle),
+      );
+      _hiddenLayers = MapLayerOption.fromHiddenIds(
+        _preferencesService.getStringList(_PrefKeys.hiddenMapLayers),
+      );
     }
 
     _frontCamera = MapCameraState(
@@ -338,6 +355,24 @@ class StackedMapsModel extends ChangeNotifier {
 
   void toggleShowTools() => setShowTools(!_showTools);
 
+  void setMapStyle(MapStyleOption style) {
+    if (_mapStyle == style) return;
+    _mapStyle = style;
+    _persistString(_PrefKeys.mapStyle, style.id);
+    _notifySafely();
+  }
+
+  void setLayerVisible(MapLayerOption layer, bool visible) {
+    final changed =
+        visible ? _hiddenLayers.remove(layer) : _hiddenLayers.add(layer);
+    if (!changed) return;
+    _persistStringList(
+      _PrefKeys.hiddenMapLayers,
+      _hiddenLayers.map((e) => e.id).toList()..sort(),
+    );
+    _notifySafely();
+  }
+
   void _swapFrontAndBack() {
     final tmpPlace = _frontPlace;
     _frontPlace = _backPlace;
@@ -417,7 +452,8 @@ class StackedMapsModel extends ChangeNotifier {
   }) {
     _frontPlace = place;
     _frontBoundary = const GeoBoundary.empty();
-    _frontCamera = _frontCamera.copyWith(center: GeoPoint(place.lat, place.lon));
+    _frontCamera =
+        _frontCamera.copyWith(center: GeoPoint(place.lat, place.lon));
     _frontCameraRevision++;
     _persistString(_PrefKeys.frontPlace, place.serialize());
     _notifySafely();
@@ -529,6 +565,12 @@ class StackedMapsModel extends ChangeNotifier {
   void _persistString(String key, String value) {
     if (_preferencesService.isInitialized) {
       unawaited(_preferencesService.setString(key, value));
+    }
+  }
+
+  void _persistStringList(String key, List<String> value) {
+    if (_preferencesService.isInitialized) {
+      unawaited(_preferencesService.setStringList(key, value));
     }
   }
 

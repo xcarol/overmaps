@@ -3,11 +3,11 @@ import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:material_ui/material_ui.dart';
 import 'package:overmaps/core/theme/app_spacing.dart';
 import 'package:overmaps/features/map_overlay/models/map_camera_state.dart';
+import 'package:overmaps/features/map_overlay/models/map_style_config.dart';
 import 'package:overmaps/features/places/models/place.dart';
 
 class OverMap extends StatefulWidget {
-  static const String defaultStyleUrl =
-      'https://tiles.openfreemap.org/styles/fiord';
+  static String get defaultStyleUrl => MapStyleOption.dark.styleUrl;
 
   final MapCameraState camera;
   final int syncRevision;
@@ -15,6 +15,7 @@ class OverMap extends StatefulWidget {
   final Color boundaryColor;
   final GeoPoint markerPoint;
   final vt.Style? vectorStyle;
+  final vt.Theme? vectorTheme;
   final double minZoom;
   final double maxZoom;
   final bool interactive;
@@ -28,6 +29,7 @@ class OverMap extends StatefulWidget {
     required this.boundaryColor,
     required this.markerPoint,
     this.vectorStyle,
+    this.vectorTheme,
     this.minZoom = 2.0,
     this.maxZoom = 21.0,
     this.interactive = true,
@@ -120,7 +122,8 @@ class _OverMapState extends State<OverMap> {
         maxZoom: widget.maxZoom,
         backgroundColor: colorScheme.surface,
         interactionOptions: InteractionOptions(
-          flags: widget.interactive ? InteractiveFlag.all : InteractiveFlag.none,
+          flags:
+              widget.interactive ? InteractiveFlag.all : InteractiveFlag.none,
         ),
         onMapReady: () {
           _isMapReady = true;
@@ -131,7 +134,8 @@ class _OverMapState extends State<OverMap> {
       children: [
         if (style != null)
           vt.VectorTileLayer(
-            theme: style.theme,
+            key: ValueKey((widget.vectorTheme ?? style.theme).id),
+            theme: widget.vectorTheme ?? style.theme,
             tileProviders: style.providers,
             rasterSources: style.rasterSources,
             sprites: style.sprites,

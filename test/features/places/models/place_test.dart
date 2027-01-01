@@ -22,7 +22,8 @@ void main() {
       expect(fromString.hashCode, equals(place.hashCode));
     });
 
-    test('reads legacy PlaceAttributes JSON format with string coordinates', () {
+    test('reads legacy PlaceAttributes JSON format with string coordinates',
+        () {
       const legacyJson =
           '{"name": "Barcelona", "lat": "41.3828939", "lon": "2.1774322", "place_id": "R347950"}';
 
@@ -35,7 +36,9 @@ void main() {
       expect(place.placeId, 'R347950');
     });
 
-    test('fromNominatimJson builds OSM prefixed placeId and falls back to display_name', () {
+    test(
+        'fromNominatimJson builds OSM prefixed placeId and falls back to display_name',
+        () {
       final relation = Place.fromNominatimJson({
         'name': 'Barcelona',
         'display_name': 'Barcelona, Catalunya, Espanya',
@@ -164,7 +167,8 @@ void main() {
       );
     });
 
-    test('parses GeometryCollection and filters degenerate or sub-span rings', () {
+    test('parses GeometryCollection and filters degenerate or sub-span rings',
+        () {
       final boundary = GeoBoundary.fromGeoJson(
         {
           'type': 'GeometryCollection',

@@ -15,7 +15,7 @@ This document is the **Single Source of Truth** for User Interface (UI), User Ex
    - Never hardcode raw hex colors (`Color(0x...)`, `Colors.black`, `Colors.white`) outside theme definitions under `lib/core/theme/`.
 
 2. **Cartography, Boundary Contrast & Attribution:**
-   - Always render base maps with a dark, low-clutter OpenFreeMap vector style (`fiord` / dark palette) so overlapping cities and regions remain readable without noisy POI or transit clutter.
+   - Always render base maps with a dark, low-clutter OpenFreeMap vector style (`dark` / dark palette) so overlapping cities and regions remain readable without noisy POI or transit clutter.
    - Geographic boundary outlines and location markers must always use semantic tokens from `CustomColors` (`mapOneBoundary`, `mapTwoBoundary`), never hardcoded `Colors.red` or `Colors.blue`.
    - Mandatory attribution (`© OpenStreetMap · OpenFreeMap`) must always remain visible in an unobtrusive corner badge that does not obstruct interactive controls.
 

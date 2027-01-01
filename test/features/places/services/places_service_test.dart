@@ -16,7 +16,8 @@ void main() {
   );
 
   group('PlacesService.searchPlaces', () {
-    test('returns empty list without calling HTTP when query has < 3 chars', () async {
+    test('returns empty list without calling HTTP when query has < 3 chars',
+        () async {
       var calls = 0;
       final client = MockClient((_) async {
         calls++;
@@ -80,7 +81,8 @@ void main() {
   });
 
   group('PlacesService.getPlaceBoundary', () {
-    test('returns empty boundary without HTTP call when placeId is empty', () async {
+    test('returns empty boundary without HTTP call when placeId is empty',
+        () async {
       var calls = 0;
       final client = MockClient((_) async {
         calls++;
@@ -101,7 +103,8 @@ void main() {
       expect(calls, 0);
     });
 
-    test('requests GeoJSON with threshold and caches result in memory', () async {
+    test('requests GeoJSON with threshold and caches result in memory',
+        () async {
       var calls = 0;
       late http.Request capturedRequest;
       final client = MockClient((request) async {
@@ -168,7 +171,9 @@ void main() {
       expect(calls, 2);
     });
 
-    test('omits polygon_threshold for small monuments and scales it for countries', () async {
+    test(
+        'omits polygon_threshold for small monuments and scales it for countries',
+        () async {
       final capturedUrls = <Uri>[];
       final client = MockClient((request) async {
         capturedUrls.add(request.url);
